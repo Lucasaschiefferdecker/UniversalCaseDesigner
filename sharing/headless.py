@@ -751,6 +751,9 @@ def restart_server():
     from updates.installer import restart_env
 
     args = launch_args(*sys.argv[1:])
+    if "--service-run" in sys.argv:          # a tarefa do arranque reabre em até 5 minutos
+        log.info("versão nova instalada; o servidor volta em até 5 minutos")
+        return
     log.info("reiniciando para usar a versão nova")
     logging.shutdown()
     if os.name != "nt":

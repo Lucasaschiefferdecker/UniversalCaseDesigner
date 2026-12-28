@@ -49,9 +49,35 @@ def main_background():
         return 1
 
 
+def _service_action(argv):
+    """Windows, executável: instalação no arranque. Devolve o código de saída ou None para seguir normalmente."""
+    if os.name != "nt" or not getattr(sys, "frozen", False):
+        return None
+    from sharing import server_service as service
+
+    if argv[:1] == [service.ELEVATED_FLAG]:
+        return service.run_elevated(argv[1:])
+    if argv == [service.UNINSTALL_FLAG]:
+        return 0 if service.request("uninstall") else 1
+    if argv == [service.INSTALL_FLAG]:
+        return 0 if service.request("install") else 1
+    if not argv:                             # padrão: instala no arranque; se recusar o UAC, roda só agora
+        if service.installed():
+            from sharing.winsetup import _run_hidden
+
+            _run_hidden(["schtasks", "/Run", "/TN", service.TASK_NAME])
+            return 0
+        if service.request("install"):
+            return 0
+    return None
+
+
 def run(argv):
     """Sem opções: modo oculto (cria a configuração se faltar). Com opções: as mesmas de main_terminal.py."""
-    if not argv:
+    code = _service_action(list(argv))
+    if code is not None:
+        return code
+    if not argv or list(argv) in (["--service-run"], ["--no-service"]):
         return main_background()
     attach_parent_console()     # o .exe não tem console próprio: mostra a resposta no terminal que o chamou
     return main(list(argv))

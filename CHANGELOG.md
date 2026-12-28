@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.0.2
+- Linux: tema escuro e ícones corrigidos.
+- Servidor (Windows): inicia no arranque, pedindo administrador só uma vez.
+
 ## 1.0.1
 - Contato para revisão de banimento: lucassaschiefferdecker@gmail.com.
 - A Release deixa de anexar os arquivos `.sha256` (o GitHub já informa o SHA-256 de cada arquivo).

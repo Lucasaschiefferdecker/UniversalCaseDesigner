@@ -244,6 +244,12 @@ app = QApplication(sys.argv)
 error_dialog.attach_qt()        # erros de outras threads abrem a caixa na thread da interface
 logger = configure_logging()
 try:
+    from ui.theme import apply_theme
+
+    apply_theme(app)            # Linux: tema escuro e ícones (no Windows não muda nada)
+except Exception:  # noqa: BLE001
+    logger.exception("tema indisponível")
+try:
     from ui import thread_guard
 
     thread_guard.install(app)      # 0_46_10: nenhuma QThread destruída rodando (queda c0000409) + log das mensagens do Qt

@@ -23,6 +23,7 @@ for pacote in ("commands", "engine", "geometry", "gpu_accel", "objects", "projec
 dados = [
     (raiz("texture_engine", "assets", "system", "*.png"), "texture_engine/assets/system"),
     (raiz("sharing", "blue_list.json"), "sharing"),
+    (raiz("assets", "fonts", "ucd-emoji.ttf"), os.path.join("assets", "fonts")),
 ]
 # texture_engine/mesh_cache.py calcula a versão do cache a partir destes fontes: sem eles, um código alterado
 # com o mesmo número de versão reaproveitaria malhas antigas.
