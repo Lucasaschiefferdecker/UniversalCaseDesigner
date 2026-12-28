@@ -1,0 +1,22 @@
+0.29.23
+SUAVIZAÇÃO NA MALHA - FASE 5 de 5 (docs/PLANO_SUAVIZACAO_NA_MALHA.txt)
+
+FEITO
+- Removida a suavização na imagem (smooth_map e auxiliares); prepare_map entrega o mapa cru (mantém a reamostragem para
+  potência de 2 e a redução do modo Limitado).
+- Removida a chave SMOOTH_IN_MESH. Para voltar à suavização na imagem, só usando a 0.29.18.
+- melt.py ficou só com as constantes dos níveis. Comentários e texto de ajuda da "Suavização da malha" atualizados.
+- Testes antigos reescritos/removidos (os que comparavam a suavização de imagem).
+
+COMO FICOU
+- Placa de teste (bloco e placa grande), capinha (envelope e bolso) e lábio: derretimento sobre os vértices, só na altura.
+- Desligada: nenhuma suavização. Ligada: mais triângulos em volta do relevo e mais tempo.
+- "Placa plana (padrão)" continua sem suavização (não passa pelo render_box).
+
+TESTES: NÃO RODADOS (Fases 1 a 5). Conferidos a sintaxe e nomes indefinidos (pyflakes).
+    python -m pytest tests -q
+
+"PRONTO QUANDO" (seção 7 do plano)
+- Feito no código: nenhum caminho suaviza a imagem; capinha, 3D Viewer e STL usam o derretimento na malha.
+- A confirmar por medição: troca de nível visível, medidas externas, malha sem frestas, tempo, RAM e triângulos.
+- Em aberto: a placa plana.

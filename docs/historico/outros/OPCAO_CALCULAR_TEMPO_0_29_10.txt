@@ -1,0 +1,26 @@
+0_29_10 - OPÇÃO "Calcular tempo para finalizar texturização 3D" (Configurações Globais > Texturização; padrão DESLIGADA)
+
+DESLIGADA (padrão)
+  - Nenhum cálculo de tempo roda: sem estimador, sem leitura/gravação do histórico de tempos (progress_history.json), sem
+    "faltam ~X", sem hora de término, sem barra "Tarefa: N% feito · faltam M%", sem "(Ns nesta etapa)".
+  - No lugar aparece só um contador da etapa atual: "4/50 - Gerando o relevo direto sobre o envelope externo".
+    O 50 é fixo: a tarefa é dividida em 50 passos iguais (cada passo = 2% do andamento do motor). O número só sobe; uma etapa longa
+    (um Boolean, por exemplo) fica parada no mesmo número até terminar.
+  - Onde vale: 3D Viewer (textura do modelo), exportação 3D (a janela de progresso mostra o contador e a barra anda pelos 50 passos)
+    e teste da janela Texturizar.
+  - Janela Texturizar: some a linha "Na exportação: ~N milhões de triângulos, ~X s ..." e a análise automática de qualidade
+    (estimate_job); no resumo do teste concluído somem os tempos ("Motor direto: X s" e "Tempo por etapa").
+LIGADA: tudo volta ao comportamento anterior (barras, "faltam", hora de término, estimativas e tempos do teste).
+Vale na hora (sem reiniciar). Se a opção mudar no meio de uma tarefa, a tarefa em andamento termina no modo em que começou.
+
+NÃO MUDA: o relatório/log da exportação continua trazendo os tempos medidos (são diagnóstico, não estimativa na tela), e o
+agendamento da verificação de espessura do 3D Viewer (espera entre verificações) não é cálculo de tempo de texturização.
+
+COMO TESTAR
+  A. python -m pytest tests/test_progress_counter_0_29_10.py -q
+  B. Opção desligada (padrão): exporte a capinha. A janela de progresso mostra só "N/50 - etapa" (o número sobe até 50) e a barra anda
+     pelos 50 passos; sem "faltam" nem hora de término. Em Texturizar não há linha de estimativa de segundos e a prévia do 3D Viewer
+     mostra só o contador (sem barras).
+  C. Ligue a opção em Configurações Globais: volta tudo (barras, "Faltam ~...", estimativa na janela Texturizar).
+  D. Com a opção desligada, confira que o arquivo data/progress_history.json NÃO é atualizado depois de uma exportação.
+O QUE DEVOLVER: o resultado do pytest e, se algo ainda mostrar tempo estimado com a opção desligada, um print de onde aparece.

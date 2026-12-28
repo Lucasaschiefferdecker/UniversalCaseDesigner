@@ -1,0 +1,25 @@
+UNIVERSAL CASE DESIGNER 0_29_11 - RESUMO (Fase 3b: perfil do lábio no motor direto + 3 correções)
+
+FEITO
+  1. Lábio no motor direto: face reta, sulco, biséis e face de baixo (só afundam). Novo texture_engine/case_lip.py: camada a
+     remover montada por fórmula (contorno do bolso x trecho exposto do perfil), com o mesmo polígono de cantos do lábio real.
+  2. CORRIGIDO (vinha da 3a): o relevo do fundo interno sumia, porque "Fundo recomposto" devolvia o material depois da textura.
+     Bolso e lábio agora são subtraídos DEPOIS dos furos e das recomposições.
+  3. CORRIGIDO: relevo positivo do topo externo criava uma película sobre o bisel/abertura da tela. Agora some onde o topo plano termina.
+  4. Espessura mínima: quando os dois lados da mesma parede afundam, cada lado fica limitado à metade do que sobra.
+  Sem folga entre altura do lábio e espessura mínima, o lábio sai liso e o relatório avisa.
+
+TESTADO AQUI (Linux, 2 núcleos, 7 GB)
+  - Suíte completa: 2210 passaram, 21 falharam. No zip original: 2204 passaram, 20 falharam. As duas falhas que só apareceram
+    na nova (test_does_not_change_arguments, test_swap_lets_a_newcomer...) passam isoladas (instáveis sob carga). A suíte rodou
+    antes dos dois últimos ajustes (fim do topo plano e topo da cavidade); depois deles rodaram os testes do motor direto,
+    do lábio e test_engine.py.
+  - Projeto salvo (autosave), regiões padrão: 26 s, malha fechada, pico 2,3 GB. Com o lábio: 48 s, fechada, 2,8 GB.
+  - Com o bolso: 99 s, fechada, pico 5,9 GB.
+
+PENDENTE / LIMITES
+  - TODAS as regiões ao mesmo tempo estourou os 7 GB daqui. No seu PC vale a escada de memória em disco; não foi testada.
+  - O aviso "faixa(s) estreita(s)" no topo do lábio aumentou em contagem (786 -> ~3000), embora a área de película medida tenha
+    caído (~69 mm2 -> ~8 mm2). Conferir no fatiador a borda da abertura da tela.
+  - Nada foi visto no 3D Viewer (sem tela aqui): conferir a aparência do relevo no lábio e no fundo.
+  - Fases 4 (outros chamadores/STL) e 5 (apagar o motor antigo e os testes dele).

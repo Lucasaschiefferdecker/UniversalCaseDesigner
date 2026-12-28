@@ -1,0 +1,8 @@
+UNIVERSAL CASE DESIGNER 0_29_9 - RESUMO (Fase 3a: bolso no motor direto)
+FEITO: regiões internas do bolso (fundo, arredondamento do fundo, paredes internas), só afundam, por camada de Boolean (bolso
+texturizado - bolso base) recortada abaixo do lábio. Perfil do lábio (face, sulco, biséis, face de baixo) = Fase 3b, com erro claro.
+Detalhes e roteiro: docs/FASE_3A_BOLSO_MOTOR_DIRETO.txt.
+ARQUIVOS: texture_engine/case_direct.py (split_regions, check_pocket, box_mesh, build_textured_pocket, altura generalizada),
+engine/case_builder.py (composição externa + bolso), tests/test_case_direct_fase1_0_29_6.py (33 testes).
+FALTA: 3b (lábio interno), Fase 4 (outros chamadores, STL), Fase 5 (apagar o antigo e os testes dele).
+Só py_compile e pyflakes foram rodados nesta sessão.

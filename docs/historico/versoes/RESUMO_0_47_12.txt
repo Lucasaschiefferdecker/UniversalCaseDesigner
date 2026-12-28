@@ -1,0 +1,19 @@
+0_47_12 - "Conferindo a malha" em vários núcleos
+
+FEITO
+- "Conferindo a malha" (motor de textura): acima de 1 milhão de triângulos a conferência de arestas
+  usava 1 núcleo; agora confere várias faixas ao mesmo tempo (menos faixas se faltar RAM livre).
+- "Conferindo defeitos na malha" (montagem da capa): contagem de arestas e cálculo de normais/centros
+  em vários núcleos; a árvore de busca das faixas estreitas é montada mais rápido.
+- O resultado da conferência não muda.
+
+MEDIDO (2 núcleos, malha de teste com 3,9 milhões de triângulos)
+- Arestas (textura):  0,87 s -> 0,54 s
+- Arestas (defeitos): 0,90 s -> 0,43 s
+- Faixas estreitas:   1,34 s -> 0,77 s
+- Testes relacionados: 131 passaram, 1 pulado, 1 falha esperada (xfail). Não rodei a suíte inteira.
+
+FALTA / NÃO CONFIRMADO
+- Ganho no seu computador e com a sua capinha.
+- Continua em 1 núcleo: a montagem da árvore de busca e, se houver muitas faixas estreitas,
+  a conferência uma a uma das candidatas.

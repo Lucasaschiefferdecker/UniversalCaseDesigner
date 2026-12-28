@@ -1,0 +1,6 @@
+0.29.13 - ajustes da texturização (motor direto)
+- Texturizar > Aplicar à capinha: avisa antes quando o raio da borda passa do raio do canto (a exportação recusaria a textura).
+- Mensagens de erro sem referências a fases antigas, com o que ajustar.
+- Testes novos: tests/test_direct_engine_checks_0_29_13.py (aviso e emendas).
+DEFEITO CONHECIDO (teste xfail): com as regiões da face do lábio ligadas, o relevo salta cerca de 0,34 mm em x = 0.
+NÃO FEITO: estender a fórmula para borda > canto; memória com todas as regiões; sobras da prévia rápida.

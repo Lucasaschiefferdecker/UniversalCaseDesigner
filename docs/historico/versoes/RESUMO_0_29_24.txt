@@ -1,0 +1,18 @@
+0.29.24 - verificação da 0.29.23 (CÓDIGO IGUAL ao da 0.29.23)
+
+TESTES (Linux, 9 arquivos da suavização e do motor direto; a suíte completa não foi rodada)
+- passam, menos 1: test_case_direct_fase1...test_height_factory_seam_matches_plane_on_flat_back_and_ribbon_on_wall_side
+  (já falhava na 0.29.15)
+
+MEDIÇÃO (projeto do autosave, textura colmeia, só a região do fundo externo)
+                      desligada     média
+  triângulos          1.422.577     4.626.818   (3,3x; o plano pede no máximo 2x)
+  tempo               37 s          90 s
+  RAM                 1,7 GB        3,5 GB
+  arestas abertas     383           0
+  arestas não-manif.  787           0
+- as 383/787 arestas com a suavização desligada também aparecem na 0.29.18 (mesmos números)
+- DENSITY_MAX_CELLS = 1 não reduziu os triângulos (mantido None)
+- em média, com fundo + borda + paredes + cantos, o processo foi encerrado num ambiente de 3 GB
+
+AZUL (saliências): a correção testada antes foi DESCARTADA; a redução vinha de erro de amostragem. O detector não mudou.

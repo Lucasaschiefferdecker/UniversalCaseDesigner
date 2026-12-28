@@ -1,0 +1,71 @@
+{
+  "_comentario": "Chaves que começam com _ são comentários. Caminhos relativos valem a partir da pasta DESTE arquivo.",
+  "data_dir": "data/server",
+  "store_dir": null,
+  "network": {
+    "_comentario_porta": "Libere esta porta TCP no firewall (IPv6 e IPv4). null = 47778 ou a primeira livre.",
+    "listen_port": 47778,
+    "_comentario_host": "null = IPv6 + IPv4 (pilha dupla). \"0.0.0.0\" = só IPv4. \"::\" = pilha dupla explícita.",
+    "listen_host": null,
+    "prefer_ipv6": true,
+    "ipv6_privacy_off": true,
+    "_comentario_discovery": "Multicast da LAN: servidor de internet normalmente deixa desligado.",
+    "discovery": false,
+    "allow_private_addresses": false,
+    "_comentario_advertise": "IP(s) público(s) fixos deste servidor. Obrigatório para ser semente de entrada. IPv6 entre colchetes.",
+    "advertise": [],
+    "_comentario_ddns": "NOME DDNS deste servidor (ex.: meuno.duckdns.org) para o convite que voce divulga: o nome acompanha o IP quando ele muda. So monta o convite (--show-id/log); a porta e ddns_port ou listen_port.",
+    "ddns_name": null,
+    "ddns_port": null,
+    "_comentario_seeds": "Convites ucd://... de outros servidores/sementes para entrar na rede.",
+    "seeds": [],
+    "_comentario_reference_file": "Arquivo JSON só com os nós de referência (o MESMO formato que a interface usa). null = reference_nodes.json ao lado deste arquivo ou do programa, se existir.",
+    "reference_file": null,
+    "_comentario_peers": "Pares para manter conectados: IP:porta, [IPv6]:porta, nome:porta ou convite ucd://.",
+    "peers": []
+  },
+  "nat": {
+    "auto_port_mapping": false,
+    "auto_hole_punch": true
+  },
+  "relay": {
+    "use_relay": true,
+    "_comentario_offer": "true = oferece relay de dados a nós atrás de NAT (gasta a banda DESTE servidor).",
+    "offer_relay": true
+  },
+  "sharing": {
+    "share_catalog": true,
+    "serve_enabled": true
+  },
+  "resources": {
+    "_comentario": "max_store_bytes: cota de disco (0 = sem limite). *_rate_bps: bytes/s (0 = sem limite).",
+    "max_store_bytes": 53687091200,
+    "auto_evict": true,
+    "upload_rate_bps": 0,
+    "download_rate_bps": 0,
+    "max_uploads": 20,
+    "max_downloads": 10
+  },
+  "tempdb": {},
+  "advanced": {
+    "_comentario": "Ajuste fino: seções node, transfer, topology, search, catalog, punch, relay, nat; ex.: {\"node\": {\"max_transfer_links\": 128}}"
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "data/logs/server.log",
+    "max_bytes": 5000000,
+    "backups": 5,
+    "console": true
+  },
+  "status_interval_seconds": 300,
+  "updates": {
+    "_comentario": "auto = baixa e instala sozinho a última Release do GitHub e reinicia o servidor.",
+    "auto": true,
+    "interval_hours": 6
+  },
+  "low_priority": false,
+  "retry": {
+    "min_seconds": 5,
+    "max_seconds": 120
+  }
+}

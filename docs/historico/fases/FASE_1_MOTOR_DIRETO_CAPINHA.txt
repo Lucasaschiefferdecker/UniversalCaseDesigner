@@ -1,0 +1,59 @@
+FASE 1 - MOTOR DIRETO DA CAPINHA (0_29_6, base 0_29_5)
+Nada do motor antigo foi apagado ou alterado. O motor direto é OPT-IN (padrão DESLIGADO) e, se falhar, a capinha volta sozinha ao antigo.
+
+COMO LIGAR
+  Configurações Globais > Texturização > "Motor direto na capinha (experimental)". Vale para o 3D Viewer e para a exportação.
+
+O QUE FOI FEITO
+  1. texture_engine/direct_engine.py - render_box ganhou 2 ganchos opcionais (sem eles o resultado é idêntico ao de antes):
+       height_factory(mapa, tile_mm, passo_mm) -> altura(p, n)   função de altura externa; desliga a instanciação de ladrilhos
+       z_offset                                                  soma ao z da malha final (envelope vai de z_min a z_max)
+  2. texture_engine/case_direct.py (NOVO)
+       check_envelope        o envelope tem que ser EXATAMENTE a fórmula (senão: motivo + motor antigo)
+       wanted_outer_regions  só regiões externas; região interna escolhida = motor antigo na capinha inteira
+       classify_points       região por VÉRTICE (mesma regra do classify_triangles: faixa de nz, zona do arredondamento, zona do canto)
+       make_height_factory   a MESMA displacement_pixels de hoje (fita nas paredes, geodésica, antialias) + limite de depressão
+       build_textured_envelope  malha do envelope texturizado, já em z_min..z_max
+  3. engine/case_builder.py - _texture_before_cuts tenta _texture_before_cuts_direct (se a opção estiver ligada):
+       cavidade = envelope liso exato - casca ; casca texturizada = envelope texturizado - cavidade (Boolean no manifold3d).
+       Qualquer falha devolve None e o fluxo antigo roda como sempre (a casca lisa não é tocada).
+  4. texture_engine/engine_options.py, settings_manager.py, ui/global_settings_dialog.py - a opção global (texture_direct_case).
+       Fica FORA de engine_options.KEYS de propósito (a janela Texturizar lê KEYS com padrão True; esta é padrão False).
+  5. tests/test_case_direct_fase1_0_29_6.py - 17 testes escritos (NÃO executados aqui).
+
+QUANDO CAI NO MOTOR ANTIGO (o relatório da exportação diz o motivo: "motor direto da capinha NÃO usado (...)")
+  - raio da borda > raio do canto; qualquer medida que o make_dims precisaria corrigir
+  - ângulo de suavização da borda externa diferente de 90 graus
+  - região INTERNA marcada (bolso, lábio interno, sulco...) ou nenhuma região externa
+  - imagem de relevo neutra (nesse caso nada é aplicado, como no antigo)
+  - modo "depois dos recortes", pré-visualização rápida do 3D Viewer, malha genérica (STL): continuam no antigo (Fase 4)
+  - Boolean vazio/estranho, malha inválida, qualquer exceção (MemoryError sobe para a escada de memória de sempre)
+
+O QUE AINDA NÃO EXISTE (esperado nesta fase; é a Fase 2)
+  - edge_blend / seam_blend / rim: DEGRAU seco na fronteira entre região texturizada e região lisa, e entre tampa plana e parede
+  - derretimento (melt) em grafo: a suavização Baixa/Média/Alta vale NA IMAGEM (a mesma do modelo de teste), não na malha
+  - proteção da borda dos recortes (como o relevo é feito ANTES dos furos, só o rim dos furos some; o lábio não tem rampa)
+  - fronteira das regiões "serrilhada" no passo da grade (0,02 a 0,05 mm), porque a classificação é por vértice
+  - casca fina de até ~5 micrômetros nos arredondamentos onde o relevo é zero (o envelope liso do projeto é um polígono inscrito;
+    o direto é o arco exato). Só aparece onde há casca; some na solda de vértices da correção de malha.
+
+COMO TESTAR (na sua máquina)
+  A. Testes automáticos (pytest, na raiz do projeto):
+       python -m pytest tests/test_case_direct_fase1_0_29_6.py -q
+       python -m pytest tests/test_direct_engine_geometry.py tests/test_direct_engine_relief.py tests/test_direct_engine_speed_0_29_4.py -q
+       (os 3 últimos conferem que os ganchos NÃO mudaram o motor direto de antes)
+     Um teste (composição Boolean) é pulado se o manifold3d não estiver instalado.
+  B. Linha de base, opção DESLIGADA: capinha do projeto de exemplo, textura 512 px, qualidade Básico, suavização Média, regiões padrão.
+     Anote: tempo total, triângulos da capinha final (esperado ~72 s e ~2,69 M).
+  C. Mesma capinha, opção LIGADA: no relatório procure as linhas "textura (motor direto da capinha): ...".
+     Confira: tempo, triângulos, volume da casca antes -> depois, e que NÃO aparece "motor direto ... NÃO usado".
+  D. No 3D Viewer: relevo nas paredes, cantos e lábio externo; abra o STL e olhe as bordas dos furos (relevo cortado pelos furos).
+  E. Queda para o antigo: ligue a opção e marque uma região interna (ex.: Fundo interno): tem que sair o aviso e a capinha sair igual à do antigo.
+  F. Opcional: capinha com raio da borda maior que o do canto: aviso e capinha pelo antigo.
+
+O QUE DEVOLVER PARA MIM DEPOIS DA FASE 1
+  1. A saída do pytest (A), mesmo que tudo passe; se algo falhar, o trecho com o erro.
+  2. Os relatórios das execuções B e C (as linhas que começam com "textura" e o tempo total).
+  3. Prints do 3D Viewer da capinha com a opção ligada (paredes + um canto + lábio) e da emenda onde a parede encontra uma região lisa.
+  4. O .ucdproj da textura que você realmente usa (para a paridade das fases seguintes).
+  5. Se aparecer "NÃO usado (...)": a mensagem inteira. Se der exceção: o UniversalCaseDesigner.log.

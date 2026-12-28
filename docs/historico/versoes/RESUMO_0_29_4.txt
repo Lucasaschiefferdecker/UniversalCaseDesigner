@@ -1,0 +1,49 @@
+UNIVERSAL CASE DESIGNER - 0_29_4 (base: 0_29_3_multithread)
+Assunto: motor direto do teste (bloco mini / placa do tamanho da capinha) lento e sem ganho de qualidade.
+
+O QUE FOI ENCONTRADO (medido; 2 núcleos, 8 GB, sem manifold3d e sem Qt)
+1. Preparação do mapa: foto 3000x2000, tile 30 mm, suavização Média: 43 s no total, 40 s só no mapa.
+   - a imagem era AMPLIADA para 4096x2731 (11 milhões de pixels) mesmo já sendo mais fina que a grade da malha (piso 0,02 mm);
+   - a suavização (difusão + limite de inclinação) usava np.roll (copia o mapa inteiro a cada vizinho), calculava cada fluxo 2 vezes,
+     em float64 e em uma só thread.
+2. Teto de triângulos perdido: o teste antigo respeitava VIEW_MAX_TRIANGLES (3 M). O motor direto ignorava: a placa do tamanho da
+   capinha gerava 12 a 24 milhões de triângulos (RAM de pico 1,9 a 3,4 GB, normais, GPU e STL enormes).
+3. Piso de triângulos: com ladrilho de 64 células, até uma textura lisa gerava 4,35 M triângulos na placa (bordas forçadas).
+4. Caminho da capinha (motor antigo): igual na 0.29.1 e na 0.29.3 (29,4 s x 28,3 s, mesma malha). Os limiares de multithread
+   da 0_29_3 não pioraram nem melhoraram nada medível aqui.
+
+O QUE MUDOU
+- height_field.py: difusão e limite de inclinação reescritos (sem np.roll, 1 fluxo por par de pixels, float32 na difusão,
+  faixas de linhas em threads). Resultado: limite de inclinação IDÊNTICO ao anterior; difusão difere ~4e-7 mm (float32).
+  O resultado não depende do número de threads. As versões antigas ficam como _limit_slope_ref / _diffuse_ref (testes).
+- height_field.py: se o pixel da imagem já é fino (<= 0,01 mm) a largura NÃO sobe mais para a potência de 2 de cima: vai para a
+  de baixo (3000 px -> 2048, não 4096). A malha final usa o mesmo passo de grade (0,0293 mm) nos dois casos.
+- direct_engine.py: teto de triângulos (render_box(max_triangles=)). Uma amostra de ladrilhos estima a contagem e a tolerância de
+  relevo sobe só o necessário (limite x6; acima disso o teto NÃO é cumprido e o aviso diz isso). Tolerância da FORMA (arcos) não muda.
+- test_model.py: passa VIEW_MAX_TRIANGLES (3 M) ao motor. Chave opcional "test_max_triangles" nas configurações (0 = sem teto); sem tela.
+- box_param.py: TILE_MAX 64 -> 128 (placa lisa 4,35 M -> 2,54 M triângulos, mesmo tempo).
+- ui/texture_window.py: o resumo do teste mostra o TEMPO POR ETAPA (mapa/suavização, estimativa, classes, malha, solda, conferência),
+  o nº de threads e o que o teto fez.
+- tests/test_direct_engine_speed_0_29_4.py: 7 testes novos (equivalência com a referência, 1 x 4 threads, pixel fino, teto).
+
+RESULTADOS (antes -> depois)
+- mini, foto 3000x2000, Médio/Básico, tile 30:     43,4 s -> 3,2 s
+- mini, foto 3000x2000, Alto/Qualidade, tile 30:   46,2 s -> 3,2 s
+- mini, 1500x1500, Médio/Essencial, tile 15:        9,7 s -> 1,9 s
+- placa, textura ruidosa 1024, Essencial:  12,7 M triângulos, 4,0 s, 1,9 GB  ->  2,7 M, 3,0 s, 1,4 GB (tolerância x3,8)
+- placa, textura lisa 1024, Essencial:      4,35 M triângulos                 ->  2,54 M
+- referência: motor ANTIGO no mini 512x512 Essencial = 29 s; no mini com foto 3000x2000 não terminou em 280 s.
+
+TESTES: 41 do motor direto passam. Suíte completa: 6 falhas na 0_29_4 contra 5 na 0_29_3. As 5 comuns já existiam
+(test_cpu_0_46_9 adaptive_rows, texture_fold_fix crease_fade, texture_phase2_3 defaults, texture_phase9 shipped_assets,
+texture_precision_0_28_9 j_maximum). A 6a (test_transfer failover, rede P2P) falha igual na 0_29_3 isolada: instável, sem relação.
+
+LIMITES E O QUE FALTA
+- NÃO reproduzi lentidão no CÁLCULO com texturas 1024 px sem suavização (4 a 10 s na placa, 1 s no mini). Se o seu caso for outro
+  (imagem, modelo, qualidade, suavização, núcleos), mande a linha "Tempo por etapa" do resumo do teste.
+- Interface (PySide6), visualizador OpenGL e GPU NÃO foram testados aqui (só compilação e leitura): conferir o resumo novo na janela.
+- Qualidade: esta entrega NÃO melhora a precisão do relevo. Limites já conhecidos do motor direto (docs/MELHORIAS_0_29_2...):
+  erro máximo entre vértices pode passar de 2x a tolerância em texturas finas (xadrez fino: até 37x). Com o teto de 3 M o relevo
+  fino de placas grandes fica mais suave (tolerância x3,8 no exemplo). Se preferir sem teto, "test_max_triangles" = 0.
+- Continua pendente: consenso de erro por aresta compartilhada (reduz triângulos em áreas lisas), desvio de RAM para o disco,
+  e migrar a CAPINHA para o motor direto (Fase 2); a capinha ainda usa o motor antigo, que é o mais lento.

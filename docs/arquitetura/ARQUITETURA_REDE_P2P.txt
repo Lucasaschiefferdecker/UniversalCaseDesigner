@@ -1,0 +1,306 @@
+ARQUITETURA CONCEITUAL — REDE P2P DE DESCOBERTA E TRANSFERÊNCIA MULTIFONTE
+Versão: 1.1
+Data: 04/10/2026
+
+1. VISÃO GERAL
+
+A aplicação é uma rede peer-to-peer (P2P) descentralizada, dividida em duas camadas funcionais independentes:
+
+1) Rede de descoberta: responsável por localizar arquivos e participantes que os disponibilizam.
+2) Rede de transferência: responsável por transmitir o conteúdo dos arquivos diretamente entre múltiplos participantes.
+
+A rede de descoberta não transporta o conteúdo dos arquivos. Sua função é manter e propagar informações sobre a topologia, permitir pesquisas e entregar ao solicitante os metadados necessários para iniciar a transferência.
+
+Após a descoberta, os dispositivos podem estabelecer conexões diretamente entre si e transferir diferentes partes do mesmo arquivo em paralelo.
+
+2. REDE DE DESCOBERTA
+
+2.1 Topologia
+
+Cada nó mantém um número limitado de conexões diretas com outros nós. O limite é um parâmetro conhecido por toda a rede, por exemplo, 15 conexões por nó.
+
+O limite é uma regra de capacidade da rede, não uma exigência de que todos os nós tenham exatamente a mesma quantidade de conexões. Um nó pode ter menos conexões quando não houver participantes disponíveis ou quando a conectividade não permitir novas ligações.
+
+Cada nó mantém um mapa de rotas compartilhado, contendo informações sobre os participantes conhecidos e suas conexões. Esse mapa permite que um nó recém-chegado identifique possíveis pontos de entrada, mesmo sem estar conectado diretamente a todos os participantes.
+
+2.2 Entrada de um novo nó
+
+Fluxo proposto:
+
+a) O novo dispositivo localiza um nó inicial por meio de uma referência de entrada previamente conhecida, convite ou mecanismo de bootstrap.
+b) Solicita e recebe uma versão do mapa de rotas.
+c) Analisa os participantes conhecidos e seleciona um candidato com capacidade aparente para aceitar uma conexão.
+d) Envia uma solicitação de conexão ao candidato.
+e) O candidato aceita ou rejeita a solicitação conforme seu limite, estado e condições de conectividade.
+f) Se rejeitado, o novo nó tenta outro candidato.
+g) Após a conexão ser estabelecida, a alteração é anunciada e propagada pela rede.
+h) O novo nó passa a participar da manutenção do mapa e da descoberta de arquivos.
+
+O mapa recebido é uma visão informativa e pode estar desatualizado. A capacidade e a disponibilidade de um candidato devem ser confirmadas durante a negociação.
+
+2.3 Autocalibração e manutenção da topologia
+
+A rede mantém sua topologia de forma dinâmica. Entradas, saídas e falhas de nós provocam atualizações no mapa e podem iniciar tentativas de reorganização.
+
+Quando um nó falha:
+
+a) Seus vizinhos detectam a ausência de respostas após tentativas e períodos de tolerância.
+b) A falha é anunciada aos participantes relevantes.
+c) Os nós afetados consultam o mapa para encontrar candidatos alternativos.
+d) São enviadas solicitações de conexão para recompor os caminhos perdidos.
+e) As alterações confirmadas são propagadas.
+f) A rede converge gradualmente para uma nova topologia válida.
+
+A rede deve evitar que vários nós tentem ocupar simultaneamente a mesma vaga. Solicitações e mudanças de topologia precisam ser identificadas, confirmadas e idempotentes.
+
+A ausência de resposta não deve ser interpretada imediatamente como falha definitiva: desconexões temporárias, perda de pacotes e partições de rede podem produzir o mesmo sintoma.
+
+2.4 Propagação de mensagens
+
+Mensagens de descoberta e atualização podem ser propagadas entre os vizinhos, sem que cada nó precise manter uma conexão direta com todos os demais.
+
+Para evitar ciclos e duplicações, as mensagens devem incluir, no mínimo:
+
+- Identificador único da mensagem;
+- Identidade do nó de origem;
+- Tipo da mensagem;
+- Número de saltos ou TTL;
+- Marca temporal ou informação de validade;
+- Dados da operação;
+- Identificador de versão ou evento, quando aplicável.
+
+Cada nó registra mensagens recentes, descarta duplicatas e encaminha mensagens novas de acordo com as regras de propagação.
+
+2.4.1 Estratégia de propagação e desempenho das pesquisas
+
+A pesquisa deve usar uma estratégia de encaminhamento imediato, com resposta direta ao solicitante:
+
+a) Ao receber uma pesquisa válida e ainda não processada, o nó consulta imediatamente seu catálogo local.
+b) Se possuir o arquivo, o nó envia a resposta diretamente ao nó de origem da pesquisa, sem encaminhar a resposta pelos nós intermediários. A resposta utiliza uma conexão direta quando possível ou o mecanismo de comunicação direta/relay previsto pela rede.
+c) Se não possuir o arquivo, o nó repropaga imediatamente a solicitação para todos os seus vizinhos conectados, exceto o vizinho de onde recebeu a mensagem, respeitando TTL, deduplicação, limites de tráfego e bloqueios.
+d) Se possuir o arquivo, o nó encerra o processamento daquela pesquisa em seu ramo: responde diretamente à origem e não retransmite a solicitação aos seus vizinhos.
+e) Outros ramos da rede continuam a pesquisa de forma independente. Assim, vários nós podem encontrar o mesmo arquivo e responder diretamente à origem, sem que um nó positivo precise continuar propagando a mensagem.
+f) A origem agrega as respostas recebidas, elimina duplicatas e atualiza a lista de sementes.
+
+Essa abordagem evita que respostas positivas precisem percorrer novamente toda a cadeia de encaminhamento e permite que cada ramo da rede avance a pesquisa sem esperar pelos demais. A propagação imediata aumenta a velocidade de descoberta, mas também pode gerar tráfego elevado; por isso, TTL, deduplicação, limitação de frequência e tamanho máximo de mensagens são obrigatórios.
+
+A identidade de origem e o identificador único da pesquisa devem acompanhar a mensagem para que o nó que encontrou o arquivo saiba a quem responder, mesmo quando a solicitação tiver atravessado vários intermediários.
+
+2.5 Mapa de rotas
+
+O mapa de rotas é um registro lógico da rede, não uma garantia de que todas as conexões anunciadas estejam ativas.
+
+Pode conter:
+
+- Identificador criptográfico do nó;
+- Identificadores dos vizinhos;
+- Estado observado da conexão;
+- Última atividade conhecida;
+- Capacidade anunciada ou estimada;
+- Versão do registro;
+- Validade das informações.
+
+O mapa pode ser transmitido integralmente na entrada ou recuperação de um nó. No funcionamento cotidiano, devem ser preferidas atualizações incrementais, sincronização periódica e mecanismos para recuperar eventos perdidos.
+
+Para redes grandes, a visão completa pode ser substituída por mapas parciais ou resumos, mantendo o mesmo princípio de descoberta descentralizada.
+
+3. PESQUISA DE ARQUIVOS
+
+3.1 Pesquisa propagada
+
+Quando um usuário pesquisa um arquivo, o nó de origem cria uma solicitação e a propaga pela rede de descoberta.
+
+Cada nó que recebe a solicitação:
+
+a) Verifica se já processou aquele identificador de mensagem.
+b) Se for uma solicitação nova, consulta seu catálogo local.
+c) Se possuir ou disponibilizar o arquivo, prepara uma resposta.
+d) Encaminha a solicitação aos vizinhos, respeitando TTL, limites de tráfego e regras de propagação.
+
+A pesquisa pode retornar resultados parciais antes de alcançar todos os participantes. O sistema pode continuar a busca em segundo plano durante uma janela de tempo configurada.
+
+3.2 Catálogo local e anúncios
+
+Cada nó mantém informações sobre os arquivos que efetivamente disponibiliza. Anúncios de disponibilidade podem ser propagados e armazenados temporariamente, com prazo de validade e renovação periódica.
+
+A rede não precisa manter uma cópia completa e permanentemente atualizada de todos os arquivos em todos os dispositivos. O catálogo local é a fonte do que aquele nó possui; informações remotas são anúncios que precisam ser confirmados na conexão.
+
+4. METADADOS DE SEMENTES (SEEDS)
+
+4.1 Conceito
+
+Após a descoberta de um arquivo, o solicitante recebe um conjunto de metadados que identifica o conteúdo e informa as sementes — participantes que anunciam possuir o arquivo ou partes dele.
+
+Esses metadados acompanham a referência do arquivo e permitem que o destinatário encontre e contate várias fontes sem repetir a pesquisa global.
+
+A lista de sementes é uma fotografia temporária da disponibilidade, não uma garantia permanente. Cada fonte deve ser validada ao iniciar a transferência.
+
+4.2 Conteúdo sugerido dos metadados
+
+- Identificador do arquivo;
+- Nome e tamanho;
+- Algoritmo de hash;
+- Tamanho dos blocos;
+- Hashes dos blocos ou raiz de um manifesto autenticado;
+- Identificadores das sementes;
+- Informações de conexão ou meios de descoberta de cada semente;
+- Data de criação e validade dos anúncios;
+- Identidade e assinatura do publicador, quando aplicável;
+- Versão do formato dos metadados.
+
+Os metadados devem ser autenticados para impedir que um participante substitua a lista de sementes ou os hashes por informações falsas. Endereços e portas podem mudar; por isso, a identidade do nó deve ser separada de seus endereços de rede.
+
+5. TRANSFERÊNCIA MULTIFONTE
+
+5.1 Princípio
+
+Depois de receber os metadados, o destinatário inicia conexões com várias sementes simultaneamente. O arquivo é dividido em blocos, e diferentes fontes podem enviar blocos distintos ao mesmo tempo.
+
+Exemplo conceitual:
+
+Arquivo de 1 GB:
+- Semente A envia os blocos 0–99;
+- Semente B envia os blocos 100–199;
+- Semente C envia os blocos 200–299;
+- Semente D envia os blocos 300–399.
+
+A distribuição real deve ser dinâmica: o cliente pode solicitar blocos a fontes diferentes conforme velocidade, disponibilidade, latência e falhas observadas.
+
+5.2 Gerenciamento de blocos
+
+O destinatário mantém um mapa local de blocos:
+
+- Não solicitado;
+- Solicitado;
+- Em transferência;
+- Recebido;
+- Verificado;
+- Inválido ou pendente de nova solicitação.
+
+Blocos recebidos são verificados individualmente. Se um bloco estiver corrompido ou não corresponder ao hash esperado, é descartado e solicitado novamente a outra fonte.
+
+O cliente deve evitar solicitar simultaneamente o mesmo bloco a várias fontes, exceto quando utilizar uma estratégia deliberada de redundância para recuperar blocos lentos.
+
+5.3 Tolerância a falhas
+
+Se uma semente ficar offline durante a transferência:
+
+a) O cliente marca a fonte como indisponível após tentativas e timeout.
+b) Preserva os blocos já recebidos e verificados.
+c) Redistribui os blocos pendentes entre as sementes restantes.
+d) Se necessário, solicita novas sementes à rede de descoberta.
+e) Retoma a transferência sem reiniciar o arquivo.
+
+6. SEPARAÇÃO ENTRE DESCOBERTA E TRANSFERÊNCIA
+
+A separação das duas camadas é um princípio central da arquitetura.
+
+REDE DE DESCOBERTA:
+- Conexões limitadas e persistentes entre nós;
+- Mapa de rotas e manutenção da topologia;
+- Propagação de pesquisas e atualizações;
+- Localização de arquivos e sementes;
+- Mensagens pequenas de controle;
+- Não transporta o conteúdo dos arquivos.
+
+REDE DE TRANSFERÊNCIA:
+- Conexões estabelecidas após a descoberta;
+- Comunicação direta entre solicitante e sementes, quando possível;
+- Múltiplas conexões simultâneas;
+- Transferência de blocos;
+- Retomada após falhas;
+- Verificação criptográfica do conteúdo.
+
+As conexões de transferência são independentes do limite de conexões da rede de descoberta. O limite de 15 refere-se à malha de descoberta; o número de conexões de transferência deve ter controles próprios, definidos por dispositivo e política de recursos.
+
+7. SEGURANÇA E CONFIABILIDADE
+
+A arquitetura deve considerar todos os participantes como potencialmente não confiáveis.
+
+Medidas necessárias:
+
+- Identidades criptográficas para os nós;
+- Autenticação dos participantes;
+- Criptografia e integridade das conexões;
+- Assinatura ou autenticação dos metadados;
+- Hashes criptográficos dos blocos;
+- Validação de mensagens e limites de tamanho;
+- Proteção contra replay e mensagens duplicadas;
+- Limites de frequência e de recursos;
+- Expiração de anúncios e estados;
+- Proteção contra abuso de conexões e retransmissões;
+- Não confiar apenas em IP, porta ou estado anunciado no mapa.
+
+7.1 Identidade, bloqueio e banimento distribuído
+
+Cada participante deve possuir uma identidade criptográfica estável, independente de seu endereço IP ou porta. As ações relevantes devem ser vinculadas a essa identidade, autenticadas e registradas com evidências suficientes para que outros nós possam validar a ocorrência de abuso.
+
+A rede deve implementar mecanismos de detecção e bloqueio para participantes que abusem repetidamente do protocolo, por exemplo, por meio de inundação de mensagens, conexões excessivas, falsificação de anúncios, tentativas de contornar limites ou envio de dados malformados.
+
+Política de banimento proposta:
+
+a) Um nó que ultrapassar os critérios de abuso definidos no protocolo pode ser colocado em uma lista de banimento por um período fixo de 24 horas (um dia), conhecido previamente e definido no código/protocolo.
+b) Cada nó mantém uma lista local de banimentos junto com seu mapa de rede. A entrada deve conter, no mínimo, a identidade banida, motivo/código do evento, momento de início, duração ou momento de expiração e referência à evidência ou decisão que originou o banimento.
+c) O aviso de banimento é propagado pela rede e validado pelos demais participantes. Durante a validade, os nós que reconhecem o banimento recusam conexões, solicitações e mensagens originadas pela identidade banida.
+d) O relógio local não deve ser a única fonte de confiança: a validade precisa ser expressa de forma consistente e protegida contra alterações, com tolerância a diferenças de relógio e reinicializações.
+e) Ao fim das 24 horas, o banimento expira automaticamente, salvo se houver uma nova decisão válida baseada em novos eventos.
+f) Os nós devem limitar a frequência de propagação e deduplicar avisos de banimento para evitar que o próprio mecanismo seja usado como vetor de negação de serviço.
+
+Para impedir que um participante malicioso banía outros arbitrariamente, a rede não deve aceitar banimentos apenas porque um nó os anunciou. O protocolo precisa definir critérios verificáveis, evidências assinadas e/ou um mecanismo de validação distribuída antes de aplicar um banimento global. Em redes totalmente descentralizadas, a decisão sobre quem tem autoridade para banir é um componente crítico de segurança e deve ser especificado antes da implementação.
+
+A lista local pode ser sincronizada entre nós, mas deve preservar a origem e a validade de cada registro. Nós que retornem após ficarem offline precisam receber atualizações de banimento antes de serem considerados plenamente integrados à rede.
+
+A conectividade direta pode falhar devido a NAT, CGNAT ou firewall. A camada de transferência deve prever técnicas de travessia de NAT e, quando necessário, um relay. O uso de relay não altera o princípio de que a rede de descoberta apenas localiza e coordena participantes.
+
+8. PRINCÍPIOS DE PROJETO
+
+1. Descentralização: nenhum servidor central é obrigatório para manter a rede funcionando após sua inicialização.
+2. Conexões limitadas: cada nó mantém um número máximo conhecido de conexões de descoberta.
+3. Automanutenção: entradas, saídas e falhas provocam tentativas automáticas de reorganização.
+4. Consistência eventual: os mapas podem divergir temporariamente, mas devem convergir quando a comunicação for restabelecida.
+5. Propagação controlada: mensagens possuem identificadores, limites de saltos e mecanismos de deduplicação.
+6. Descoberta separada de transferência: a malha de controle não carrega arquivos.
+7. Transferência multifonte: um arquivo pode ser recebido simultaneamente de várias sementes.
+8. Integridade verificável: cada bloco é validado antes de ser aceito.
+9. Tolerância a falhas: perder uma conexão não implica perder o progresso do download.
+10. Evolução gradual: a rede pode começar com mapas completos em pequena escala e adotar mapas parciais e sincronização incremental conforme crescer.
+
+9. FLUXO COMPLETO DE UTILIZAÇÃO
+
+1. Um dispositivo entra na rede por um nó de inicialização.
+2. Recebe o mapa de rotas e solicita uma conexão a um participante com capacidade.
+3. A conexão é confirmada e a nova topologia é propagada.
+4. O usuário pesquisa um arquivo.
+5. A solicitação percorre a rede de descoberta.
+6. Participantes que possuem o arquivo respondem com metadados e informações de sementes.
+7. O solicitante reúne e valida as respostas.
+8. O cliente tenta conexões com várias sementes.
+9. O arquivo é dividido em blocos e transferido em paralelo.
+10. Cada bloco é verificado e registrado localmente.
+11. Fontes indisponíveis são substituídas quando necessário.
+12. Ao concluir, o arquivo é validado integralmente.
+13. Se o usuário optar por compartilhá-lo, seu nó anuncia a disponibilidade à rede.
+
+10. PONTOS A VALIDAR EM PROTÓTIPOS
+
+- Como medir o ganho de latência da resposta direta ao solicitante;
+- Como controlar o volume de tráfego causado pela repropagação imediata a todos os vizinhos;
+- Como definir critérios verificáveis para abuso e banimento;
+- Como evitar banimentos falsos ou maliciosos e estabelecer validação distribuída;
+- Como sincronizar listas de banimento após períodos offline e lidar com diferenças de relógio;
+- Qual o limite ideal de conexões de descoberta por nó;
+- Como selecionar vizinhos para evitar ilhas e excesso de redundância;
+- Como detectar falhas sem expulsar nós apenas lentos;
+- Como reconciliar mapas após partições de rede;
+- Como limitar o tráfego de pesquisas propagadas;
+- Como controlar o tamanho e a validade das listas de sementes;
+- Como lidar com sementes que anunciam arquivos que não possuem;
+- Como negociar conexões diretas sob NAT/CGNAT;
+- Como escolher blocos e fontes de forma eficiente;
+- Como medir a convergência da topologia e o tempo de descoberta em redes de diferentes tamanhos.
+
+RESUMO
+
+A proposta consiste em uma rede P2P autogerenciável, com conexões limitadas e mapa de rotas compartilhado para descoberta. A topologia se atualiza quando nós entram, saem ou falham. Pesquisas são propagadas imediatamente pelos vizinhos; nós que encontram o arquivo respondem diretamente à origem, sem retransmissão da resposta pelos intermediários. A transferência ocorre separadamente, diretamente entre o destinatário e várias sementes, em paralelo e por blocos verificados. A segurança inclui identidades criptográficas, controles contra abuso e uma lista distribuída de banimentos temporários de 24 horas, sujeita a critérios verificáveis para evitar bloqueios arbitrários.
+
+O objetivo é combinar descoberta descentralizada, manutenção automática da rede e transferência multifonte, sem exigir que todos os dispositivos mantenham conexões diretas entre si ou que um servidor central armazene os arquivos.

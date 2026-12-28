@@ -1,0 +1,30 @@
+0_47_14 - suavização da malha sem as limitações de efeito (inclui 0_47_12 e 0_47_13)
+
+REMOVIDO
+- Raio preso ao pixel: agora Baixa 0,10 mm, Média 0,20 mm, Alta 0,40 mm (ou o raio em pixels, se maior).
+- Proteção de bordas (nada é poupado).
+- Teto de 16 passadas (agora 200).
+- Mover só a altura: há um alisamento em 3D (Taubin) depois, também para os lados.
+- Na Alta: picos sem folga e inclinação máxima de 60 graus (antes 70).
+
+MANTIDO (protege a peça)
+- Bolso só afunda, piso/limite de profundidade, lábio limitado.
+- Regiões não texturizadas e rampas em zero não mudam.
+- Adensamento de no máximo 2 células em volta do relevo (mais que isso estoura o teto de triângulos).
+
+LIMITES
+- No lábio entram o raio novo e o fim da proteção de bordas, mas NÃO o alisamento em 3D.
+- "Baixa" é o padrão do programa e agora suaviza bem mais.
+- Detalhes finos perdem altura, principalmente na Alta.
+
+MEDIDO (placa de teste 36x24x5 mm com escamas; "quinas" = arestas com mais de 25 graus)
+- Sem suavização:  389 mil triângulos, 61742 quinas
+- Alta antiga:     884 mil triângulos, 113184 quinas
+- Baixa nova:     1354 mil triângulos,  27159 quinas
+- Média nova:     1354 mil triângulos,    133 quinas
+- Alta nova:      1354 mil triângulos,      0 quinas  (leva cerca de 2,5x o tempo da Alta antiga)
+
+TESTES (suavização, motor direto, capinha e lábio): 118 passaram, 1 xfail, 1 falhou.
+A falha (emenda tampa/parede) já ocorre sem esta mudança.
+Ajustei 1 teste que media a rugosidade perto demais de um degrau para o raio novo.
+Não testado na sua capinha nem na sua textura.

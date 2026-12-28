@@ -1,0 +1,13 @@
+0.29.15 - lado externo sem emenda na textura
+
+FEITO
+- texture_engine/geodesic.py: unfold_outer_xy(). Tampa, arredondamentos, paredes, cantos e topo do lábio externo usam
+  uma única abertura no plano (antes: tampa em x/y e o resto em "fita", sem relação entre si). Vale para a prévia e
+  para o relevo calculado (mesma função region_pixels).
+- texture_engine/image_preview.py: a correção de volta da fita não se aplica a essas regiões.
+- Conferido com o projeto do autosave: prévia sem emenda; envelope texturizado fechado.
+
+LIMITES
+- Nos 4 cantos verticais o desenho fica comprimido ao longo do contorno (cresce em direção ao topo).
+- Lábio interno (ainda em "fita") pode não casar com o topo do lábio externo quando os dois estiverem ligados.
+- Testes automáticos não foram rodados.

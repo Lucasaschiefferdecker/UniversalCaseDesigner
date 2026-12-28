@@ -1,0 +1,47 @@
+0_29_8 - A CAPINHA SÓ USA O MOTOR DIRETO; SEM VOLTA AO MOTOR ANTIGO (base 0_29_7)
+
+O QUE MUDOU
+  - A opção "Motor direto na capinha (experimental)" foi REMOVIDA (Configurações Globais, settings_manager, engine_options). Não há
+    mais liga/desliga: o motor direto é o único caminho da textura da capinha.
+  - Qualquer falha agora PARA a exportação com uma mensagem de erro (texture_engine.case_direct.TextureEngineError). Nada sai liso em
+    silêncio e o motor antigo não é mais chamado pela capinha. A linha "ERRO textura (motor direto): ..." também vai ao relatório/log.
+  - A textura é SEMPRE aplicada antes dos furos. A chave "Texturizar antes dos recortes" deixou de valer (o modo "depois dos
+    recortes" não existe no motor direto); com os furos desligados (include_cutters) a textura também é aplicada.
+  - O erro de textura não dispara mais o "refazer sem paralelismo" (não adiantaria).
+  - Falta de memória segue como antes (refaz usando o disco).
+  - O código antigo (apply.py, regularize, quadmesh, melt...) continua NO arquivo, sem ser chamado pela capinha: só a Fase 5 o apaga,
+    junto com os testes dele.
+
+MENSAGENS DE ERRO QUE VOCÊ PODE VER (e o que fazer)
+  - "raio da borda ... maior que o raio do canto ...": diminua o raio da borda externa ou aumente o do canto (Fase 5 estende a fórmula).
+  - "o ângulo de suavização da borda externa é X graus ...": deixe a suavização da borda externa em 90 graus.
+  - "regiões internas escolhidas (...): o motor direto ainda só faz as regiões externas (Fase 3)": desmarque as regiões internas na
+    janela Texturizar. É o que mais vai aparecer até a Fase 3.
+  - "nenhuma região externa escolhida": marque ao menos uma região externa.
+  - "envelope de malha genérica (STL) ...": capinha com envelope vindo de STL ainda não é atendida (Fase 4).
+  - "Os dados de textura do projeto estão inválidos ...": reabra a janela Texturizar e salve.
+  - "o envelope texturizado saiu vazio / a cavidade saiu vazia / a casca texturizada saiu vazia / volume inválido": problema no Boolean;
+    mande o UniversalCaseDesigner.log.
+  - "Falha ao gerar a textura da capinha no motor direto (Tipo: texto)": erro inesperado; mande o UniversalCaseDesigner.log.
+  - Imagem de relevo neutra NÃO é erro: nada é aplicado e a capinha sai lisa (como antes).
+
+COMO TESTAR (na sua máquina)
+  A. python -m pytest tests/test_case_direct_fase1_0_29_6.py -q
+  B. Regressão do motor direto:
+       python -m pytest tests/test_direct_engine_geometry.py tests/test_direct_engine_relief.py tests/test_direct_engine_speed_0_29_4.py -q
+  C. SUÍTE COMPLETA: python -m pytest -q   (pode demorar). ESPERA-SE falhas nos testes do motor antigo da capinha (por exemplo
+     test_texture_before_cuts, test_texture_restore_inset_0_47_1, test_surface_mapping_0_46_8, test_texture_seams_0_47_2,
+     test_task_progress_0_28_40, test_quick_preview_0_28_26...), porque eles exercitam o caminho que foi cortado. Não conserto nada
+     antes de ver a lista: me mande os NOMES dos testes que falharam e a 1ª linha de cada erro.
+  D. Exportação real da capinha de exemplo (textura 512, regiões padrão): tem que sair pelo motor direto. No relatório, a linha
+     "textura (motor direto da capinha): ..." com tempo e triângulos (referência do antigo: 72 s e 2,69 M triângulos).
+  E. Provoque um erro de propósito (marque "Fundo interno" ou outra região interna): a exportação deve PARAR com a mensagem acima,
+     sem gerar capinha lisa nem usar o antigo, e a interface deve mostrar o texto do erro.
+
+O QUE DEVOLVER PARA MIM
+  1. Saída do pytest de A e B.
+  2. De C: a lista de testes que falharam (nomes) e a primeira linha do erro de cada um.
+  3. De D: as linhas "textura" do relatório (tempo e triângulos).
+  4. De E: print ou texto da mensagem que apareceu.
+  5. O .ucdproj da textura que você usa (ainda não recebi) e, se já tiver, as respostas das comparações visuais da Fase 2
+     (paredes/cantos, emendas, lábio perto da abertura, aspereza da suavização).

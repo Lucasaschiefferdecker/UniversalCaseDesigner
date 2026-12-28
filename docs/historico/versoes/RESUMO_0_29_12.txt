@@ -1,0 +1,20 @@
+0.29.12 - FASE 5 da migração: motor antigo de texturização removido
+
+REMOVIDO
+- texture_engine: adaptive, regularize, quadmesh, error_refine, chunk_worker, remesh_cache, progress_hook
+- engine/worker_pool.py, tools/bench_direct_engine.py
+- apply.py, melt.py, case_hook.py: ficaram só as funções ainda usadas
+- case_builder.py: _apply_texture (não era mais chamado)
+- Configurações Globais: malha regular, quads, malha adaptativa, cache da malha (e botão de limpar), float32 na suavização
+- testes que exercitavam somente o que foi removido
+
+COMO FOI CONFERIDO (Linux, sem Blender e sem Windows)
+- suíte comparada com a da 0.29.11; test_topology passou (37); janela de Configurações Globais abre e salva
+- test_netsearch falha às vezes (um teste diferente a cada vez) e passa ao repetir
+- já falhavam na 0.29.11: alguns testes de test_case_parameters, test_cpu_0_46_9, test_texture_before_cuts,
+  test_texture_fold_fix, test_texture_phase2_3, test_texture_restore_inset
+- não terminam neste ambiente: test_thickness_fix (memória), test_texture_preview_0_28_42 (tempo)
+
+ATENÇÃO
+- parte dos testes removidos também verificava comportamentos gerais (precisão do relevo, emendas) usando o motor
+  antigo; esses cenários ainda não foram reescritos para o motor direto.

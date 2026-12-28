@@ -1,0 +1,8 @@
+UNIVERSAL CASE DESIGNER 0_29_8 - RESUMO
+FEITO: a capinha usa SOMENTE o motor direto; sem opção de liga/desliga e sem queda para o motor antigo. Falha = exportação para com
+mensagem de erro (TextureEngineError). Textura sempre antes dos furos. Detalhes: docs/MUDANCA_0_29_8_SEM_MOTOR_ANTIGO.txt.
+ARQUIVOS: engine/case_builder.py, texture_engine/case_direct.py, engine_options.py, settings_manager.py, ui/global_settings_dialog.py,
+tests/test_case_direct_fase1_0_29_6.py.
+AINDA NO ARQUIVO, SEM USO PELA CAPINHA: motor antigo (apagado só na Fase 5 com os testes dele).
+FALTA: Fase 3 (regiões internas e perfil do lábio), Fase 4 (outros chamadores, STL), Fase 5 (apagar o antigo).
+Só py_compile e pyflakes foram rodados nesta sessão.

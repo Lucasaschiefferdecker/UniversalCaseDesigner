@@ -1,0 +1,38 @@
+0.29.25 - a "etapa 35" dividida
+
+CAUSA
+Erro de conta em engine/case_builder.py: o andamento da texturização (0-100) era multiplicado como se fosse 0-1.
+A barra pulava para 68% (35/50) no primeiro aviso e ficava ali durante o relevo, a suavização, os Booleans e os furos.
+
+O QUE MUDOU (só o progresso; a geometria não foi alterada)
+- conta corrigida, com a faixa de cada fase pesada pelo tempo medido;
+- suavização informa picos, inclinações, preparo, cada passada de derretimento e de acabamento;
+- composição do relevo e furos informam cada operação;
+- aviso de operação nova não é mais descartado pelo limitador de 0,4 s.
+
+ETAPAS (região externa, suavização ligada; os números são aproximados)
+  1      casco e objetos de corte
+  3      união dos sólidos
+  4      raio das bordas
+  5      mapa de relevo e ladrilhos
+  5-11   geração da malha (lotes)
+  11     solda das faces
+  12-19  suavização
+  22-23  conferência da malha
+  23-30  relevo unido à casca (montar, abrir cavidade, unir)
+  31     furos laterais
+  33     recomposição do fundo
+  35     furos da tampa
+  36     recomposição do lábio
+  38     abertura e furos da tela
+  39     relevo interno (só com bolso/lábio)
+  40     conversão e limpeza
+  41-44  correção da malha
+  48     conferência final
+Com bolso ou lábio marcados, o intervalo 5-30 é repartido entre as partes. Sem suavização, a malha vai até perto de 20.
+
+VERIFICAÇÃO
+- projeto do autosave, região externa, teto de 1,2 milhão de triângulos, Linux com 2 núcleos; maior espera sem
+  mudança de texto: cerca de 13 s (união de vértices na correção);
+- bolso e lábio não foram rodados com um projeto; suíte parcial: 138 passam, 1 xfail, 1 falha que já existia
+  (test_height_factory_seam_matches_plane...). A suíte completa não foi rodada.

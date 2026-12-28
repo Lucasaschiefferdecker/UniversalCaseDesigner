@@ -1,0 +1,33 @@
+0.29.20
+SUAVIZAÇÃO NA MALHA - FASE 2 de 5 (docs/PLANO_SUAVIZACAO_NA_MALHA.txt)
+
+FEITO
+- render_box: placa de teste (bloco "mini" e placa "slab") suaviza na malha, depois da solda; a imagem entra crua.
+- Adensamento em volta do relevo (rtin: local_errors e forced), também na estimativa do teto de triângulos.
+- box_param.decode_keys; mesh_melt.SMOOTH_IN_MESH e DENSITY_MAX_CELLS; "suavização" no tempo por etapa.
+- tests/test_direct_engine_mesh_melt.py e tools/medir_suavizacao.py.
+- test_direct_engine_relief.test_smoothing_runs_inside_render reescrito: a regra antiga ("suavizar nunca pede mais
+  triângulos") deixa de valer.
+
+IGUAL À 0.29.18
+- Capinha, bolso, lábio e exportação: continuam suavizando na imagem (Fases 3 e 4).
+- "Placa plana (padrão)": não passa pelo render_box e não tem suavização (já era assim). Para ver o efeito, escolha
+  "Bloco pequeno" ou "Placa do tamanho da capinha".
+
+DIFERENÇA EM RELAÇÃO AO PLANO
+- O plano manda marcar os vértices com err > 1. Esse erro inclui a borda infinita de cada ladrilho, que sobe pela hierarquia
+  e adensaria também ladrilhos lisos. A marca usa o desvio LOCAL da altura (rtin.local_errors).
+
+LIMITE CONHECIDO
+- O raio do adensamento não atravessa a fronteira entre ladrilhos: relevo colado numa fronteira pode ficar com o
+  derretimento um pouco diferente de um lado. Conferir nos prints.
+
+TESTES: NÃO RODADOS (inclusive os da Fase 1). Só foi conferida a sintaxe.
+    python -m pytest tests -q
+    python tools/medir_suavizacao.py [sua_textura.png]
+
+DEVOLVER (plano): saída do pytest, saída do medir_suavizacao e prints do mesmo trecho em Desligada/Baixa/Média/Alta.
+Se os triângulos passarem de 2x os da 0.29.18 no mesmo nível: mesh_melt.DENSITY_MAX_CELLS = 1.
+
+FALTA
+- Fase 3: envelope externo e bolso. Fase 4: lábio. Fase 5: remover a suavização da imagem e limpar.

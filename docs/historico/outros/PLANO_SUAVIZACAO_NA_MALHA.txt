@@ -1,0 +1,181 @@
+PLANO DE ATUALIZAÇÃO - SUAVIZAÇÃO ("DERRETIMENTO") NA MALHA 3D FINAL
+Base: UniversalCaseDesigner 0_29_18
+Status: PLANO. Nada foi alterado nem executado.
+
+===============================================================================
+0. OBJETIVO
+===============================================================================
+Hoje: height_field.prepare_map() chama smooth_map(), que suaviza a IMAGEM
+(mapa de altura) antes de a malha existir.
+Depois: o mapa entra cru; a malha é gerada e soldada; só então o derretimento
+age sobre os VÉRTICES, em milímetros.
+
+Regras:
+  - Só a ALTURA do relevo muda: vértice = p + n * h. p (superfície base) e n
+    (normal) ficam fixos. A capinha não encolhe e os raios não mudam.
+    NÃO usar Laplaciano direto nas posições XYZ.
+  - A suavização acontece ANTES dos furos (furos continuam com diâmetro exato).
+  - Sem volta ao motor antigo; erro = mensagem de erro.
+  - Os níveis Desligada/Baixa/Média/Alta e a interface continuam iguais
+    (o campo já se chama "Suavização da malha").
+
+===============================================================================
+1. NOVO MÓDULO: texture_engine/mesh_melt.py (sem Qt)
+===============================================================================
+    melt_mesh(base, tris, h, active, level, pixel_mm,
+              cancel_check=None) -> (h_novo, info)
+
+  base    (N,3) posições SEM relevo      tris (M,3)
+  h       (N,)  altura em mm             active (N,) bool: pode mudar
+  Vértice com active=False fica exatamente como está (condição de contorno).
+
+Parâmetros: os mesmos de melt.LEVELS
+  (fator_raio, teto_pico, incl_max, borda_real, acabamento_px).
+  sigma = max(SIGMA_MIN_MM, fator_raio * pixel_mm)
+  amplitude = max(|h|)
+
+Etapas, nesta ordem (vizinhança pela malha, arrays numpy/CSR, sem laço Python
+por vértice):
+  a) PICOS: se h_i passa de todos os vizinhos, limitar a max_viz + teto*amplitude
+     (e o inverso para buracos). SPIKE_PASSES passadas.
+  b) INCLINAÇÃO: aresta com |dh| > incl_max * comprimento_na_base tem o excesso
+     dividido entre as duas pontas (ponta inativa não anda; a ativa leva tudo).
+     SLOPE_PASSES passadas, atualização simultânea.
+  c) DIFUSÃO: pesos cotangentes calculados na malha BASE, área A_i por vértice,
+     condutância de Tukey c(|dh|/comprimento, borda_real).
+     Tempo total t = sigma^2 / 2, em n = 8 a 16 passos semi-implícitos:
+       tau = (t/n) / A_i
+       h_i = (h_i + tau * soma(w*c*h_j)) / (1 + tau * soma(w*c))
+     Estável em triângulos de tamanhos diferentes. Pesos negativos -> 0.
+  d) ACABAMENTO: difusão curta sem Tukey, sigma = acabamento_px * pixel_mm.
+
+Memória: float32 para h e pesos (já existe a chave melt_low_memory).
+Resultado independente do número de threads.
+
+Referência: docs/MELHORIAS_0_47_6_SUAVIZACAO_DERRETIMENTO.md descreve o
+derretimento em malha do motor antigo. A lição principal continua valendo:
+média simples dos vizinhos entorta rampas; usar pesos cotangentes.
+
+===============================================================================
+2. LIGAÇÃO NO MOTOR DIRETO: texture_engine/direct_engine.py
+===============================================================================
+Local: render_box(), depois da etapa 4 (solda por chave) e ANTES da etapa 5
+(checagens). Aí a malha é única, então o derretimento atravessa as emendas
+entre faces.
+
+  a) Recuperar a base sem guardar nada a mais nos lotes: decodificar a chave
+     do vértice em (ix, iy, iz), montar q com ctx.vectors e usar
+     bp.surface_point(q, dims) -> p, n.
+     A decodificação é o inverso de box_param.vertex_keys; criar
+     box_param.decode_keys() ao lado dela.
+  b) h = soma((verts - p) * n, eixo 1)
+  c) h = melt_mesh(p, tris, h, active, ...)
+  d) verts = p + n * h
+
+"active":
+  - sem height_factory (placa de teste): tudo True.
+  - com height_factory: a fábrica passa a oferecer active(p, n) = região
+    escolhida E rampa (region_fade) > 0. Altura zero dentro de região escolhida
+    continua ativa. Margem de furos, abertura do lábio e regiões não
+    escolhidas ficam travadas.
+  Depois de suavizar, manter os limites: nunca passar de -max_inward_mm e,
+  no bolso, nunca ficar positivo.
+
+===============================================================================
+3. PONTO CRÍTICO: DENSIDADE DA MALHA
+===============================================================================
+A decimação RTIN acontece com o relevo cru e deixa triângulos grandes ao lado
+de um degrau. Sem vértices ali, o derretimento não tem onde arredondar.
+
+Solução (só quando a suavização está ligada), em _tile_batch():
+  1. err = rtin.compute_errors(...)                       (como hoje)
+  2. marcar os vértices com err > 1
+  3. dilatar a marca em r = ceil(sigma / g) células
+  4. recalcular os erros com esses vértices forçados (infinito) para a
+     hierarquia continuar sem frestas
+Implementar com um argumento opcional forced=(nb, nv) em
+rtin.compute_errors(): e = onde(forced[:, im], inf, e) antes de propagar.
+O mesmo vale para _estimate_counts (teto de triângulos) e _class_data
+(ladrilhos instanciados).
+
+Critério de parada: medir na placa. Se os triângulos passarem de 2x em relação
+ao 0_29_18 com a mesma textura, limitar r a 1 antes de seguir.
+
+===============================================================================
+4. BOLSO E LÁBIO
+===============================================================================
+BOLSO (case_direct, modo pocket_bias_mm): a altura da caixa NÃO é o relevo;
+é h = profundidade - bias*(1 - smooth(profundidade / 2bias)).
+  - Converter h -> profundidade (tabela + np.interp; a função é crescente),
+    suavizar a profundidade, converter de volta.
+  - A malha "base" do bolso não é suavizada.
+  - Atenção ao sinal: no bolso, h positivo = afundar.
+
+LÁBIO (case_lip.build_lip_layer): não passa pelo render_box.
+  - Suavizar depth_in (nu, nv) com o mesmo melt_mesh, usando a grade como
+    triângulos (periódica em u) e as posições da folha sem relevo como base.
+  - Fazer isso ANTES dos limites max_inward_mm e samples["cap"].
+
+===============================================================================
+5. REMOVER A SUAVIZAÇÃO DA IMAGEM (só na última fase)
+===============================================================================
+  - height_field.prepare_map: tirar a chamada a smooth_map.
+  - Apagar smooth_map, _despike, _limit_slope*, _diffuse* e auxiliares que
+    ficarem sem uso (conferir com busca antes).
+  - Continuam: reamostragem para potência de 2 e redução do modo Limitado
+    (não são suavização).
+  - O plano de precisão passa a ser calculado com o mapa cru.
+  - melt.py: manter só as constantes dos níveis; atualizar o comentário.
+  - Atualizar comentários de case_direct.py e direct_engine.py.
+  - Testes a reescrever: test_direct_engine_relief.py (usa smooth_map),
+    test_direct_engine_speed_0_29_4.py (idem) e o que checar "suavização na
+    imagem" no log.
+
+===============================================================================
+6. FASES (uma por vez; quem implementa NÃO roda testes, o dono roda)
+===============================================================================
+Durante as fases 2 a 4, usar uma constante SMOOTH_IN_MESH em mesh_melt.py
+para comparar antes/depois. Com ela ligada, prepare_map não pode suavizar a
+imagem (senão suaviza duas vezes). Na fase 5 a constante sai.
+
+FASE 1 - mesh_melt.py + tests/test_mesh_melt.py
+  Testes: plano liso não muda; rampa em malha irregular não entorta; pico
+  isolado é raspado; degrau vira rampa; vértice inativo não se move; "off"
+  devolve a entrada idêntica.
+  Devolver: saída do pytest.
+
+FASE 2 - ligação no render_box + densidade (placa de teste)
+  Testes: malha fechada (0 arestas abertas); volume positivo; "off" idêntico
+  bit a bit ao 0_29_18; mesmo resultado com 1 e N threads.
+  Devolver: pytest, log do teste com Desligada/Baixa/Média/Alta (triângulos,
+  tempo, RAM) e prints do mesmo trecho.
+
+FASE 3 - capinha: envelope externo e bolso
+  Testes: furos com o mesmo diâmetro; espessura mínima respeitada; regiões
+  não escolhidas lisas; sem lâminas no bolso.
+  Devolver: log da exportação e prints das emendas tampa/parede e cantos.
+
+FASE 4 - lábio
+  Devolver: log e print do lábio em Média e Alta.
+
+FASE 5 - limpeza (seção 5), docs/RESUMO da nova versão, atualizar o texto de
+  ajuda do combo se o comportamento observado for diferente.
+  Devolver: pytest completo.
+
+===============================================================================
+7. PRONTO QUANDO
+===============================================================================
+  [ ] Nenhum caminho suaviza a imagem.
+  [ ] Placa, capinha, 3D Viewer e STL exportado usam o derretimento na malha.
+  [ ] Trocar o nível muda visivelmente a malha, sem mudar medidas externas
+      fora do relevo.
+  [ ] Malha fechada, sem frestas nas emendas.
+  [ ] Tempo, RAM e triângulos medidos e aceitos pelo dono.
+
+RISCOS
+  - Imagem ruidosa gera mais triângulos antes da suavização, porque a
+    decimação enxerga o ruído. Se o teto de triângulos for atingido, avisar no
+    log e medir antes de decidir outra ação.
+  - Em Média/Alta, detalhes de 1 a 2 pixels perdem altura (esperado).
+  - A aparência não será idêntica à atual, mesmo com os mesmos níveis;
+    ajustar melt.LEVELS só depois de ver os prints.

@@ -1,0 +1,26 @@
+0.29.21
+SUAVIZAÇÃO NA MALHA - FASE 3 de 5 (docs/PLANO_SUAVIZACAO_NA_MALHA.txt)
+
+FEITO
+- Envelope externo e bolso da capinha suavizam na malha (vale para o 3D Viewer e a exportação); o mapa entra cru.
+- Travados: regiões não escolhidas, rampa em zero e abertura do lábio. Depois de suavizar, o limite de depressão é
+  reaplicado; no bolso o relevo nunca fica positivo.
+- Bolso: suaviza a PROFUNDIDADE (convertida de/para a altura da caixa); a malha "base" não é suavizada.
+- Os furos continuam sendo cortados depois.
+- tests/test_case_direct_mesh_melt.py.
+
+AINDA NA IMAGEM
+- Lábio (Fase 4).
+
+ATENÇÃO: RAM E TRIÂNGULOS
+- A capinha não tem teto de triângulos. Com textura ruidosa, o adensamento pode levar grandes áreas à resolução cheia
+  (milhões de triângulos). Medir na exportação; se passar de 2x a 0.29.18: mesh_melt.DENSITY_MAX_CELLS = 1.
+  Para voltar à suavização na imagem: mesh_melt.SMOOTH_IN_MESH = False.
+
+TESTES: NÃO RODADOS (Fases 1, 2 e 3). Só foi conferida a sintaxe.
+    python -m pytest tests -q
+
+DEVOLVER (plano): saída do pytest, log da exportação e prints das emendas tampa/parede e dos cantos.
+
+FALTA
+- Fase 4: lábio. Fase 5: remover a suavização da imagem e limpar.

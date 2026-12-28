@@ -1,0 +1,24 @@
+0.29.19
+SUAVIZAÇÃO NA MALHA - FASE 1 de 5 (docs/PLANO_SUAVIZACAO_NA_MALHA.txt)
+
+FEITO
+- texture_engine/mesh_melt.py: derretimento sobre a altura dos vértices (picos, inclinação, difusão, acabamento).
+- tests/test_mesh_melt.py.
+
+O programa se comporta IGUAL à 0.29.18: nada chama o módulo novo, a suavização continua na imagem.
+
+TESTES: NÃO RODADOS (o plano reserva isso ao dono). Só foi conferida a sintaxe dos arquivos.
+    python -m pytest tests/test_mesh_melt.py -q
+
+DIFERENÇAS EM RELAÇÃO AO PLANO
+1. Condutância de Tukey calculada por triângulo (gradiente de h), não por aresta. Por aresta, ela muda com a direção de cada
+   aresta e uma rampa forte entortaria numa malha irregular.
+2. Limite de inclinação: cada vértice anda a MÉDIA das correções das arestas dele (a soma simultânea passaria do ponto).
+3. Na difusão, vértices da borda ABERTA ficam parados. A malha do render_box é fechada; isso vale para testes e lábio.
+4. Parâmetro opcional low_memory (chave melt_low_memory), a passar na Fase 2.
+
+FALTA
+- Fase 2: ligação no render_box (box_param.decode_keys, active, densidade no rtin) e constante SMOOTH_IN_MESH.
+- Fase 3: envelope externo e bolso.
+- Fase 4: lábio.
+- Fase 5: remover a suavização da imagem e limpar.

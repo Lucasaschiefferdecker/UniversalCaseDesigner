@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# dados e configurações do usuário (nunca vão para o repositório)
+data/
+**/data/logs/
+server_config.json
+*.log
+*.ucdproj
+*.ucdproj.backup
+*.lock
+
+# compilação
+dist/
+build/_venv*/
+build/_trabalho/
+
+# chaves
+*.hex
+*.pem

@@ -1,0 +1,46 @@
+FASE 3a - REGIÕES INTERNAS DO BOLSO NO MOTOR DIRETO (0_29_9, base 0_29_8)
+O motor direto continua o ÚNICO motor da capinha (sem volta ao antigo). Erro = mensagem de erro e a exportação para.
+
+O QUE FOI FEITO
+  Regiões novas: "Fundo interno", "Arredondamento fundo <-> parede (bolso)" e "Paredes internas (bolso)". Como no motor antigo, as
+  regiões internas SÓ AFUNDAM (relevo positivo é cortado em 0: não encosta no aparelho) e respeitam a espessura mínima.
+  Composição (texture_engine/case_direct.py + engine/case_builder.py):
+    1. O bolso é uma caixa arredondada analítica (largura/altura do bolso, do fundo até o início do lábio, lip_z_start).
+    2. Duas malhas pelo mesmo motor direto: "tex" (bolso com o relevo INVERTIDO: cresce onde o material afunda) e "base" (bolso liso).
+       As duas são ENCOLHIDAS 0,05 mm (POCKET_BIAS_MM) onde não há relevo: ficam dentro do vazio real e não deixam lâminas na casca
+       (a caixa exata x o polígono inscrito do bolso real, e as malhas diferentes entre si, caem todas no vazio). A transição é suave
+       até 0,10 mm de profundidade; daí em diante a profundidade é a total.
+    3. camada = tex - base (Boolean); recortada em z <= z_crop; casca = casca - camada. Só material REMOVIDO entra.
+  Mesma altura de hoje (displacement_pixels: mapeamento em fita, geodésica, antialias), emenda fundo x arredondamento (seam_blend) e
+  rampa de borda (edge_blend_mm) nas fronteiras com região lisa, tudo em fórmula.
+  A ordem na exportação: primeiro o relevo externo, depois o do bolso (cada um só se houver região escolhida).
+
+DECISÃO DE SEGURANÇA (importante)
+  O relevo das paredes internas TERMINA em z_crop = lip_z_start - (raio do arredondamento do topo do bolso) - 0,05 mm, ou seja, um
+  pouco ABAIXO do lábio, e some suave (edge_blend) até lá. Motivo: o lábio e o filete do topo (o "Raio borda Z" interno) ficam DENTRO da
+  caixa do bolso; se o relevo chegasse até o lábio, a camada cortaria o lábio. Resultado: uma faixa lisa de cerca de 1 mm logo abaixo do
+  lábio. Se quiser o relevo mais perto do lábio, dá para afinar na Fase 3b junto com o perfil do lábio.
+
+O QUE AINDA NÃO EXISTE (erro claro ao escolher)
+  - Perfil do lábio: "Lábio interno (face reta)", "Lábio: face de baixo", "Lábio: biséis", "Lábio: sulco/recesso" (Fase 3b).
+    Mensagem: "regiões do perfil do lábio escolhidas (...): o motor direto ainda não faz o lábio interno (Fase 3b); desmarque-as".
+  - Canto do bolso com raio ZERO, raio da borda interna maior que o do canto, ângulo da borda interna diferente de 90 graus: erro claro.
+
+COMO TESTAR (na sua máquina)
+  A. python -m pytest tests/test_case_direct_fase1_0_29_6.py -q          (33 testes; 16 novos desde a Fase 1; os do manifold3d pulam se faltar)
+     python -m pytest tests/test_direct_engine_geometry.py tests/test_direct_engine_relief.py tests/test_direct_engine_speed_0_29_4.py -q
+  B. Capinha de exemplo, textura 512, regiões padrão (externas): continua saindo igual à 0_29_8? Tempo e triângulos.
+  C. Só bolso: desmarque as externas e marque "Fundo interno", "Arredondamento fundo <-> parede (bolso)" e "Paredes internas (bolso)".
+     No relatório: linha "textura (motor direto da capinha): bolso: N triângulos ..., relevo termina em z=... mm".
+     Abra o STL / 3D Viewer olhando por dentro: o relevo afunda na parede e no fundo, sem tocar o lábio, sem lâminas nem furos
+     ocultos (use o corte do visualizador). Confira a espessura mínima das paredes.
+  D. Externas + bolso juntas (marque tudo menos o lábio interno): as duas partes na mesma capinha; tempo total.
+  E. Erro de propósito: marque "Lábio: sulco/recesso": a exportação PARA com a mensagem da Fase 3b.
+  F. Relevo mais raso que 0,10 mm no bolso quase não aparece (folga de 0,05 mm): se o seu relevo interno for muito raso, me avise.
+
+O QUE DEVOLVER PARA MIM
+  1. Saída do pytest (A), mesmo se tudo passar; se algo falhar, o erro completo.
+  2. As linhas "textura" do relatório de B, C e D (tempo, triângulos, volumes).
+  3. Prints do 3D Viewer por dentro (parede interna, fundo, canto do bolso e a faixa lisa abaixo do lábio) e, se der, um corte.
+  4. Se houver lâmina, furo oculto ou espessura abaixo do mínimo: print + posição aproximada.
+  5. O .ucdproj da textura que você usa (ainda não recebi) e a lista de testes antigos que falharam na suíte completa (pedida na 0_29_8).

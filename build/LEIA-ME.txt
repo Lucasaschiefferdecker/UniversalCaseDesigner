@@ -1,0 +1,40 @@
+COMPILAR NO WINDOWS E NO LINUX
+==============================
+Precisa de Python 3.11 ou mais novo (só no computador que compila). No Linux use python3 e "/" nos caminhos.
+
+32 E 64 BITS
+    python build\build.py tudo --arch ambos
+    Interface: só 64 bits (PySide6, SciPy e manifold3d não têm pacotes de 32 bits).
+    Servidor:  64 e 32 bits.
+
+    python build\build.py               menu (também com duplo clique)
+    python build\build.py principal
+    python build\build.py servidor
+    python build\build.py tudo
+
+Opções: --limpo (apaga o cache de compilação), --sem-venv (usa o Python atual).
+A primeira vez baixa as bibliotecas para build\_venv.
+
+RESULTADO
+---------
+dist\UniversalCaseDesigner\   programa principal. Distribua a PASTA inteira (o .exe depende de _internal).
+dist\UCD-Servidor\            servidor: UCD-Servidor.exe + server_config.json + reference_nodes.json.
+
+Recompilar mantém a pasta "data" e os .json de configuração que já estiverem em dist.
+
+SERVIDOR DENTRO DO PROGRAMA PRINCIPAL
+-------------------------------------
+    UniversalCaseDesigner.exe --server                     cria server_config.json se faltar e roda oculto
+    UniversalCaseDesigner.exe --server --show-id -c server_config.json
+    UniversalCaseDesigner.exe --server --check -c server_config.json
+
+As mesmas opções valem para o UCD-Servidor.exe. Com opções, o caminho do -c é relativo à pasta atual do
+terminal, e o arquivo precisa existir (rode --server uma vez sem opções para criá-lo).
+Para ver a resposta no terminal:  start /wait "" UniversalCaseDesigner.exe --server --check
+O modo sem opções grava o registro em server.log, ao lado do .exe. Para encerrar, use o Gerenciador de Tarefas.
+
+PUBLICAR ATUALIZAÇÃO
+--------------------
+Rode  python tools\make_release.py  (gera os arquivos em dist\).
+No Linux, compile e rode os mesmos comandos para gerar os arquivos -linux.
+

@@ -1,0 +1,8 @@
+{
+  "_comentario": "Nós de referência do Universal Case Designer (interface e terminal usam ESTE arquivo). Chaves que começam com _ são comentários. A ordem das listas é a ordem de consulta.",
+  "v": 1,
+  "_comentario_seeds": "Convites ucd://host:porta/id (IPv6: ucd://[endereço]:porta/id). Cada item pode ser só o texto ou {\"invite\": \"...\", \"note\": \"quem opera\", \"enabled\": true}.",
+  "seeds": [],
+  "_comentario_bootstrap": "Só endereço, sem identidade (menos seguro que seeds): \"host:porta\" ou \"[IPv6]:porta\".",
+  "bootstrap": ["[2804:8358:1303:ab:21ca:2627:cc26:9d21]:47778"]
+}

@@ -1,0 +1,2 @@
+0.29.18
+- destaque azul (saliências) desenhado como linha no meio de cada quina (paint_field.crest_line); o detector não mudou

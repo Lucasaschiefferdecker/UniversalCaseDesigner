@@ -1,0 +1,22 @@
+UNIVERSAL CASE DESIGNER 0_29_5 - RESUMO
+
+FEITO
+1. Bug "o teste de textura / o modelo 3D depois de texturizar nao renderiza":
+   - Nao consegui reproduzir aqui (sem GPU), entao ataquei as duas causas provaveis:
+   a) Falta de memoria da placa de video: o OpenGL nao levanta excecao, apenas
+      deixa o buffer vazio e nada aparece. Agora ui/preview_3d.py (GLMeshView._upload)
+      detecta GL_OUT_OF_MEMORY / buffer menor que o pedido e mostra a mensagem
+      "Nao foi possivel desenhar o modelo em 3D..." com o tamanho em MB e a dica
+      de usar qualidade menor / teto de triangulos do teste.
+   b) Vertices NaN/inf ou indices invalidos invalidam o enquadramento da camera e o
+      modelo some sem erro. ui/texture_test_viewer.py (mesh_from_arrays) agora descarta
+      esses triangulos (com aviso no log) e levanta erro claro se nao sobrar nenhum.
+   - Na 0_29_4 o teto de 3M triangulos do teste (test_max_triangles) ja reduz o risco (a 0_29_3 gerava 12-24M).
+2. Testes novos: tests/test_viewer_safeguards_0_29_5.py (+ os 7 da 0_29_4 passam).
+
+NAO FEITO / FALTA
+- Migracao do motor antigo para o direto (fase 1 em diante do PLANO_MIGRACAO_MOTOR_DIRETO.txt):
+  NAO apliquei. Ela troca o caminho que gera a capinha real (mapeamento em fita, regioes,
+  fades, boolean) e nao ha como valida-la sem rodar texturizacao pesada num .ucdproj real.
+  Aplicar as cegas poderia quebrar capinhas que hoje funcionam. O motor antigo continua em uso e nada foi apagado.
+- Se o modelo continuar sem aparecer, envie o log (a mensagem do overlay ou UniversalCaseDesigner.log).

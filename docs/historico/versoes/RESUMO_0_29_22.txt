@@ -1,0 +1,18 @@
+0.29.22
+SUAVIZAÇÃO NA MALHA - FASE 4 de 5 (docs/PLANO_SUAVIZACAO_NA_MALHA.txt)
+
+FEITO
+- Lábio: a profundidade da grade é suavizada na malha, antes dos limites de espessura e de curvatura; o mapa entra cru.
+- Log da exportação mostra a suavização do lábio.
+- Com isso, placa de teste (bloco e placa grande), capinha e lábio usam a suavização na malha.
+- tests/test_case_lip_mesh_melt.py.
+
+TESTES: NÃO RODADOS (Fases 1 a 4). Só foi conferida a sintaxe.
+    python -m pytest tests -q
+
+DEVOLVER (plano): log e print do lábio em Média e Alta.
+
+FALTA
+- Fase 5: remover a suavização da imagem e SMOOTH_IN_MESH, reescrever os testes antigos, resumo e ajuda do combo.
+  Depois dela não há mais como voltar à suavização na imagem sem usar uma versão anterior.
+- "Placa plana (padrão)" continua sem suavização (não passa pelo render_box).

@@ -1,0 +1,4 @@
+0.29.16
+- o arredondamento parede -> face de baixo do lábio entra no perfil texturizado (prévia e exportação)
+- 'before_cuts' passa a vir desligado (o motor direto ainda aplica sempre antes dos furos)
+PENDENTE: detecção/correção automática de emendas; progresso; emendas no modo teste

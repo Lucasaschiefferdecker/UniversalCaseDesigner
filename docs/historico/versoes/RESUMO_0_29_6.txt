@@ -1,0 +1,7 @@
+UNIVERSAL CASE DESIGNER 0_29_6 - RESUMO (Fase 1 da migração do motor da capinha)
+FEITO: motor direto sobre o envelope externo da capinha (opt-in, Configurações Globais > Texturização), composição por Boolean
+com a casca, queda automática para o motor antigo. Detalhes, limites e roteiro de teste: docs/FASE_1_MOTOR_DIRETO_CAPINHA.txt.
+ARQUIVOS: texture_engine/case_direct.py (novo), direct_engine.py (2 ganchos), engine_options.py, engine/case_builder.py,
+settings_manager.py, ui/global_settings_dialog.py, tests/test_case_direct_fase1_0_29_6.py (novo).
+NÃO FEITO (Fases 2 a 5): rampas de borda/emendas/rim, melt na malha, regiões internas, modo "depois dos recortes", prévia rápida,
+malha genérica, remoção do motor antigo. NADA foi executado nesta sessão (apenas py_compile e pyflakes), por pedido.

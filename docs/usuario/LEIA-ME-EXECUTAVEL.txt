@@ -1,0 +1,32 @@
+UNIVERSAL CASE DESIGNER — EXECUTÁVEL INDEPENDENTE DO PYTHON
+
+OBJETIVO
+O UCD-Servidor.exe é empacotado com o PyInstaller em modo --onefile --noconsole.
+Depois de compilado, o computador que executa o EXE NÃO precisa ter Python, pip ou
+bibliotecas Python instaladas.
+
+IMPORTANTE: a compilação do EXE para Windows deve ser feita em um computador Windows.
+Python é necessário apenas no computador usado para compilar, não no computador-alvo.
+
+COMO COMPILAR
+1. Extraia todo o ZIP para uma pasta local no Windows.
+2. Instale Python 3.11+ de 64 bits SOMENTE no computador de compilação.
+3. Execute python build\build.py servidor (veja build/LEIA-ME.txt).
+4. Ao terminar, o executável estará em dist\UCD-Servidor\UCD-Servidor.exe.
+
+COMO EXECUTAR EM OUTRO COMPUTADOR
+1. Copie dist\UCD-Servidor\UCD-Servidor.exe para uma pasta permanente.
+2. Copie server_config.json para a mesma pasta (o build gera uma cópia de exemplo).
+3. Ajuste server_config.json conforme a configuração de rede desejada.
+4. Dê dois cliques em UCD-Servidor.exe.
+5. Consulte server.log e server-startup-error.log para verificar o funcionamento.
+
+DADOS E CONFIGURAÇÃO
+Mantenha server_config.json junto ao EXE. A pasta server_data e os logs são criados
+ou utilizados conforme a configuração. Faça backup da pasta de dados antes de mover
+ou substituir a instalação.
+
+NOTA DE TESTE
+O código-fonte e o script de compilação são fornecidos no pacote. O EXE final precisa
+ser compilado em Windows e testado nessa plataforma; não afirmamos que um binário foi
+compilado ou validado neste ambiente.

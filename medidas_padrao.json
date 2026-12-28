@@ -1,0 +1,19 @@
+{
+  "_comentario": "Medidas padrão dos FUROS na capinha (mm), já com folga para o cabo. Apague este arquivo para restaurar os valores originais.",
+  "versao": 1,
+  "conectores": {
+    "conector_usb_c": {
+      "largura_mm": 12.8,
+      "altura_mm": 6.9,
+      "raio_canto_mm": 3.0
+    },
+    "conector_v8": {
+      "largura_mm": 11.0,
+      "altura_mm": 7.0,
+      "raio_canto_mm": 1.5
+    }
+  },
+  "microfone": {
+    "raio_mm": 0.75
+  }
+}

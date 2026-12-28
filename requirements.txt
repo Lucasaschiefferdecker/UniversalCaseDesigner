@@ -1,0 +1,9 @@
+PySide6>=6.8
+Pillow>=11.3
+cryptography>=42
+numpy>=1.26
+scipy>=1.10
+manifold3d>=2.5
+# Opcionais: formatos de imagem extras (HEIC/HEIF, JPEG XL). AVIF já vem no Pillow >= 11.3.
+# pillow-heif
+# pillow-jxl-plugin

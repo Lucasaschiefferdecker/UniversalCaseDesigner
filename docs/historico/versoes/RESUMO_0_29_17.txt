@@ -1,0 +1,4 @@
+0.29.17
+- emendas automáticas na PRÉVIA da textura (3D Viewer e teste), qualquer malha: texture_engine/auto_seam.py
+- opção em Texturizar, ligada por padrão
+NÃO cobre o relevo calculado/exportado; progresso não alterado

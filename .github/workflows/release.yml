@@ -1,0 +1,31 @@
+name: Release do programa
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: A tag precisa ser igual a APP_VERSION
+        shell: bash
+        run: grep -q "^APP_VERSION = \"${GITHUB_REF_NAME#v}\"" app_version.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/set_repo.py $env:GITHUB_REPOSITORY
+      - run: choco install innosetup -y --no-progress
+      - run: python build/build.py instalador
+      - run: python tools/make_release.py
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*-source.zip* dist/*-windows-x64.zip* dist/*-Setup-*-x64.exe*
+          --latest --title "Universal Case Designer ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md

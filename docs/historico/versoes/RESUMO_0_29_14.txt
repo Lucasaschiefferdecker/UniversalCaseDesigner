@@ -1,0 +1,16 @@
+0.29.14 - prévia da textura sem faixas riscadas
+
+FEITO
+- texture_engine/image_preview.py: o eixo de projeção passou a ser um por triângulo (antes era um por canto). Nas bordas
+  curvas e cantos, um triângulo misturava duas projeções e aparecia riscado.
+- Modelo teste (bloco pequeno e placa do tamanho da capinha): 216 triângulos distorcidos -> 0.
+- 3D Viewer com "mapeamento pela superfície" DESLIGADO: mesmo defeito, 750 triângulos distorcidos -> 4 (sem área visível).
+- Teste novo: tests/test_preview_triangle_axis_0_29_14.py.
+- O cálculo do relevo não mudou.
+
+NÃO FEITO
+- 3D Viewer na configuração padrão: 32 triângulos grandes do topo do lábio externo ainda deformam a imagem nos cantos
+  (outra causa: a imagem segue o contorno curvo e um triângulo grande só interpola em linha reta). Corrigir exige
+  subdividir a malha do lábio só na prévia.
+- No modelo teste sobra um corte reto na imagem onde a projeção troca de eixo (no relevo calculado há transição suave).
+- Não conferido na tela do programa (sem Qt/placa de vídeo aqui): as imagens foram geradas por um rasterizador próprio.

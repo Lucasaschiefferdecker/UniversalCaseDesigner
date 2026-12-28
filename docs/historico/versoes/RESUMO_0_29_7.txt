@@ -1,0 +1,8 @@
+UNIVERSAL CASE DESIGNER 0_29_7 - RESUMO (Fase 2 da migração do motor da capinha)
+FEITO: rampa de borda (edge_blend), emenda tampa x arredondamento (seam_blend) e proteção da abertura do lábio (holes_margin)
+no motor direto, todas em fórmula sobre as coordenadas desenroladas. Detalhes e roteiro de teste: docs/FASE_2_RAMPAS_EMENDAS_MOTOR_DIRETO.txt.
+ARQUIVOS: texture_engine/case_direct.py (rampas, emenda, rim), engine/case_builder.py (passa o bolso, loga),
+tests/test_case_direct_fase1_0_29_6.py (+9 testes).
+DECISÃO ABERTA: melt em grafo não portado; suavização na imagem. Validar na paridade visual.
+NÃO FEITO (Fases 3 a 5): regiões internas e perfil do lábio, modo "depois dos recortes", prévia rápida, malha genérica, apagar o antigo.
+Só py_compile e pyflakes foram rodados nesta sessão.

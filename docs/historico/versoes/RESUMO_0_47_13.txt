@@ -1,0 +1,19 @@
+0_47_13 - correção de malha em mais núcleos (inclui a 0_47_12)
+
+FEITO
+- Antes e depois da texturização, agora divididos entre os núcleos: áreas dos triângulos (faces
+  inválidas), chaves de soldagem, faces repetidas e contagem de arestas (buracos e validação da união).
+- Árvore de vizinhos da união de vértices montada mais rápido.
+- Malha corrigida idêntica à da versão anterior nos 4 casos comparados.
+
+MEDIDO (2 núcleos, malhas de teste)
+- Limpa, 2,0 M triângulos, malha inteira:      2,89 s -> 2,07 s
+- Limpa, 2,0 M, só área texturizada:           1,59 s -> 1,37 s
+- Com defeitos, 0,98 M, malha inteira:         2,92 s -> 2,55 s
+- Com defeitos, 0,98 M, só área texturizada:   1,26 s -> 1,17 s
+- Testes relacionados: 159 passaram, 1 pulado, 1 falha esperada (xfail). Não rodei a suíte inteira.
+
+AINDA EM 1 NÚCLEO
+- União de vértices: montagem da árvore, lista de pares, escolha dos grupos e proteções.
+- Partes da orientação das normais e do fechamento de buracos.
+- Ganho na sua máquina e na sua capinha: não confirmado.

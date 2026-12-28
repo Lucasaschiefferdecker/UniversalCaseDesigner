@@ -1,0 +1,30 @@
+# Instalação (Linux, systemd):
+#   sudo useradd --system --create-home --home-dir /opt/ucd ucd
+#   copie o projeto para /opt/ucd/app e crie /opt/ucd/server_config.json (python main_terminal.py --write-example ...)
+#   sudo chown -R ucd:ucd /opt/ucd      (necessário para a atualização automática)
+#   sudo cp deploy/ucd-node.service /etc/systemd/system/ && sudo systemctl enable --now ucd-node
+#   journalctl -u ucd-node -f        (resumo sob demanda: sudo systemctl kill -s USR1 ucd-node)
+[Unit]
+Description=Universal Case Designer - no P2P (sem interface)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ucd
+WorkingDirectory=/opt/ucd/app
+ExecStart=/usr/bin/python3 main_terminal.py --config /opt/ucd/server_config.json
+Restart=on-failure
+RestartSec=10
+# exit 2 = configuração inválida, 3 = pasta de dados em uso: reiniciar não resolve
+RestartPreventExitStatus=2 3
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/ucd
+PrivateTmp=true
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

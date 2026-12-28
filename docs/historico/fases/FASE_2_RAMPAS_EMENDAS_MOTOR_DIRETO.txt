@@ -1,0 +1,45 @@
+FASE 2 - RAMPAS DE BORDA, EMENDAS E RIM NO MOTOR DIRETO (0_29_7, base 0_29_6)
+Continua OPT-IN (Configurações Globais > Texturização > "Motor direto na capinha"). Nada do motor antigo foi apagado.
+
+O QUE FOI FEITO (texture_engine/case_direct.py; engine/case_builder.py só passa o bolso e loga)
+  1. edge_blend_mm (padrão 1,0): o relevo desce suave (smoothstep, o mesmo de apply._smooth) até 0 na fronteira com região VIZINHA NÃO
+     ESCOLHIDA. A distância é uma fórmula, sem grafo:
+       - entre regiões ao longo do perfil (tampa | arredondamento | parede | arredondamento | lábio): comprimento de arco no perfil,
+         a coordenada v da fita (mapping.profile_param); fronteiras B1..B4 em profile_bounds();
+       - entre PAREDE e CANTO (quando só um dos dois foi escolhido): reta na parede, arco no canto (side_boundary_distance).
+     Fronteira entre regiões escolhidas de mapeamento contínuo (fita) NÃO tem rampa.
+  2. seam_blend (padrão ligado): tampa plana (back_outer) x arredondamento (edge_back_outer), quando as duas estão escolhidas,
+     misturam o mapeamento plano e o da fita com apply.seam_weights (a mesma conta de apply.blend_seams, normal analítica).
+     Com seam_blend desligado, essa fronteira vira fronteira aberta (rampa), como no antigo.
+  3. rim (holes_margin_mm, padrão 0,6): o relevo some perto da ABERTURA DO LÁBIO (a borda do recorte que existe antes dos furos).
+     Contorno da abertura = bolso encolhido pela espessura do lábio (opening_outline); sobre a abertura o relevo é 0 (será cortado
+     de qualquer forma, e isso poupa triângulos). Distância em planta: aproximação do arco real.
+     Os FUROS não precisam de rim: no modo "antes dos recortes" eles são cortados depois, com o diâmetro exato do projeto.
+  4. Suavização: continua NA IMAGEM (Baixa/Média/Alta), antes da leitura da altura. O derretimento em grafo do motor antigo (melt)
+     NÃO foi portado: as rampas são suaves por construção e a imagem já vem suavizada. É a decisão a validar na paridade visual;
+     se a textura sair mais "áspera" que no antigo, me diga e portamos o melt por ladrilho (Fase 2b).
+  5. 9 testes novos em tests/test_case_direct_fase1_0_29_6.py (33 no total na 0_29_9), escritos e NÃO executados aqui.
+
+COMO TESTAR (na sua máquina)
+  A. python -m pytest tests/test_case_direct_fase1_0_29_6.py -q
+     python -m pytest tests/test_direct_engine_geometry.py tests/test_direct_engine_relief.py tests/test_direct_engine_speed_0_29_4.py -q
+  B. A comparação que ainda falta da Fase 1, agora com as rampas: capinha do projeto de exemplo, textura 512, mesma qualidade e
+     suavização da linha de base. Opção DESLIGADA (antigo) e LIGADA (direto). Anote tempo total e triângulos da capinha final
+     (linha de base: 72 s, 2,69 M) e as linhas "textura (motor direto ...)" do relatório, incluindo a nova com "rampa de borda ...".
+  C. Paridade visual no 3D Viewer, antigo x direto, mesma câmera:
+       - paredes e cantos: o relevo tem a mesma escala e posição? (o mapeamento é o mesmo)
+       - emenda parede x arredondamento x lábio: sem degrau
+       - escolha SÓ "Paredes" (desmarque o resto): o relevo deve descer suave até 0 nas quinas de cima e de baixo (1 mm) e nos cantos
+       - escolha "Borda traseira" + "Fundo plano" (back_outer): a emenda tampa x arredondamento sem pulo; depois desligue seam_blend e
+         veja a rampa
+       - lábio externo: o relevo some perto da abertura (0,6 mm); confira se não some a mais (se sumir demais, o contorno da abertura
+         que estimei está grande: me diga a largura da faixa lisa que viu)
+  D. Aspereza: a Suavização Média do direto parece igual à do antigo? Compare um recorte ampliado.
+
+O QUE DEVOLVER PARA MIM
+  1. Saída do pytest (A), mesmo se tudo passar.
+  2. Relatórios de B (antigo e direto): linhas "textura", tempo, triângulos.
+  3. Prints de C (antigo x direto): parede+canto, emenda no arredondamento, lábio perto da abertura, e o caso "só Paredes".
+  4. Resposta de D: igual, mais áspera ou mais lisa que o antigo?
+  5. O .ucdproj da textura que você realmente usa (ainda não recebi).
+  6. Qualquer linha "motor direto da capinha NÃO usado (...)" ou exceção (UniversalCaseDesigner.log).

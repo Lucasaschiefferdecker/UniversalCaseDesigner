@@ -1,0 +1,27 @@
+Universal Case Designer - atualização de qualidade UV (0_46_12)
+
+Arquivos alterados:
+- texture_engine/mapping.py
+  - stretch_stats valida formatos de entrada e trata faces 3D/UV degeneradas sem inversões de matriz inválidas.
+  - Adicionado stretch_report com mínimo, máximo, média, percentil 95, pior face, áreas UV e contagens de degeneração/inversão.
+  - A API antiga stretch_stats(verts, tris, uv) continua retornando o array de distorção.
+  - outline_param foi mantida na fórmula validada pela suíte existente.
+- texture_engine/apply.py
+  - Diagnóstico UV automático por região durante apply_texture, em blocos de até 100.000 faces.
+  - Avalia paredes/lábios pelo mapeamento de fita e fundos planos pela projeção cartesiana existente.
+  - Registra info['uv_quality'] e info['uv_quality_warnings'].
+  - Emite RuntimeWarning quando a distorção máxima supera 1,5, ou há faces degeneradas/invertidas.
+  - box_uv e o caminho surface_mapping=False foram preservados.
+- tests/test_surface_mapping_0_46_8.py
+  - Acrescentados testes de UV degenerado/invertido, estabilidade de outline_param em pontos internos e integração do relatório no apply_texture.
+
+Decisões técnicas:
+- A tentativa de usar raio efetivo r + dist diretamente em outline_param foi rejeitada. Nos testes de superfície, essa alteração aumentou a distorção de paredes e lábios (em alguns casos acima de 10x), introduzindo cisalhamento entre a coordenada de contorno e a distância interna. A fórmula não foi incorporada sem uma parametrização 2D conjunta comprovada.
+- regularize.py e quadmesh.py não foram alterados: constroem/remalham geometria e não mantêm um campo UV independente. A qualidade UV é avaliada após a malha final da região estar disponível, sem alterar contornos ou dimensões.
+
+Validação executada:
+- compileall em ucd/texture_engine: passou.
+- test_surface_mapping_0_46_8.py: 10 passaram.
+- Seleção de testes de regularize/quadmesh: 6 passaram.
+- A suíte combinada mais ampla excedeu o limite de execução da sessão.
+- O teste legado test_texture_phase5.py::test_inward_clamp_preserves_wall falha: obtém 19,813 mm em vez de 19,6 mm. O diagnóstico UV não altera o deslocamento; essa divergência precisa ser investigada separadamente antes de atribuí-la a esta atualização.
