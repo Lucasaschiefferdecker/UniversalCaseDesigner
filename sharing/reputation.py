@@ -50,7 +50,7 @@ log = logging.getLogger("ucd.sharing.reputation")
 
 # --------------------------------------------------------------------------- contato
 
-CONTACT_EMAIL = "email@exemplo.com"      # TROQUE pelo contato real dos administradores antes de publicar
+CONTACT_EMAIL = "lucassaschiefferdecker@gmail.com"      # contato dos administradores (revisão de banimento)
 
 # --------------------------------------------------------------------------- estados
 

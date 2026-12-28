@@ -563,7 +563,7 @@ class MessagesTests(unittest.TestCase):
         text = rep.review_request_text(nid, rep.STATUS_PERM, app_version="0.16.0")
         self.assertIn(nid, text)
         self.assertIn(rep.CONTACT_EMAIL, text)
-        self.assertEqual(rep.CONTACT_EMAIL, "email@exemplo.com")
+        self.assertEqual(rep.CONTACT_EMAIL, "lucassaschiefferdecker@gmail.com")
         self.assertIn("0.16.0", text)
 
     def test_temp_status_shows_remaining_time(self):

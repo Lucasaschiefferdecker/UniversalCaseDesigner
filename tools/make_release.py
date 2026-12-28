@@ -3,9 +3,9 @@ Gera os arquivos da Release do GitHub (sem Qt):
 
     python tools/make_release.py            ->  em dist/: UniversalCaseDesigner-source.zip e, se já houver
                                                 compilação deste sistema (build/build.py), o pacote do programa
-                                                e o executável do servidor, cada um com .sha256
+                                                e o executável do servidor (o SHA-256 o próprio GitHub informa)
     python tools/make_release.py --sign chave_privada.hex   (também gera .sig; use com UPDATE_PUBLIC_KEY_HEX)
-    python tools/make_release.py --zip arquivo   (só calcula .sha256/.sig de um arquivo pronto)
+    python tools/make_release.py --zip arquivo   (só mostra o SHA-256 e gera o .sig de um arquivo pronto)
     python tools/make_release.py --gen-key  ->  imprime um par de chaves Ed25519 (hex)
 
 Os nomes levam sistema e arquitetura (x64/x86) do Python que roda este script.
@@ -120,8 +120,6 @@ def publish(path, sign_key):
     with open(path, "rb") as f:
         data = f.read()
     digest = hashlib.sha256(data).hexdigest()
-    with open(path + ".sha256", "w", encoding="utf-8", newline="\n") as f:
-        f.write(f"{digest}  {os.path.basename(path)}\n")
     print(path, digest)
     if sign_key:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey

@@ -2,7 +2,7 @@
 
 **Editor de capinhas de celular: mapeie os recortes, aplique texturas e exporte o modelo 3D para impressão.**
 
-Versão 1.0.0 · Windows e Linux · Python + Qt (PySide6)
+Versão 1.0.1 · Windows e Linux · Python + Qt (PySide6)
 
 ## Recursos
 - Editor 2D de furos e recortes com medidas reais, calibração e alinhamento.
@@ -23,7 +23,7 @@ A interface só existe em 64 bits. O Windows e os workflows ainda precisam da pr
 ## Versões
 | O quê | Versão em `app_version.py` | Tag da Release |
 |---|---|---|
-| Programa (e tudo que roda pelo código-fonte) | `APP_VERSION` | `v1.0.0` |
+| Programa (e tudo que roda pelo código-fonte) | `APP_VERSION` | `v1.0.1` |
 | Servidor compilado | `SERVER_VERSION` | `server-v1.0.0` |
 
 ## Instalar
