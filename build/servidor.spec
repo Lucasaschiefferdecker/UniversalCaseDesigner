@@ -12,4 +12,5 @@ a = Analysis(
               "pytest"],
 )
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="UCD-Servidor", console=False, upx=False)
+exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="UCD-Servidor", console=False, upx=False,
+          icon=os.path.join(ROOT, "assets", "icons", "server.ico"))

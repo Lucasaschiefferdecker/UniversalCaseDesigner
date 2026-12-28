@@ -72,6 +72,10 @@ ALVOS = {
 }
 
 
+ALVOS["painel"] = {"nome": "UCD-Painel", "spec": "painel.spec", "pasta": False, "pacotes": ["cryptography>=42"],
+                   "destino": "UCD-Servidor", "soltos": []}
+
+
 class ErroDeBuild(Exception):
     pass
 
@@ -96,7 +100,7 @@ def preparar_python(sem_venv):
 def publicar(alvo):
     """Copia o resultado para dist/<nome>, preservando dados e configurações de quem já rodou de lá."""
     nome = alvo["nome"]
-    destino = os.path.join(DIST, nome + SUFIXO)
+    destino = os.path.join(DIST, alvo.get("destino", nome) + SUFIXO)
     os.makedirs(destino, exist_ok=True)
     try:
         if alvo["pasta"]:
@@ -264,6 +268,10 @@ def main():
             os.makedirs(TRABALHO, exist_ok=True)
             python = preparar_python(args.sem_venv)
             prontos += [compilar(c, python, args.limpo) for c in chaves]
+            if "servidor" in chaves:          # o painel vai na mesma pasta do servidor
+                if subprocess.run([python, "-c", "import tkinter"]).returncode != 0:
+                    raise ErroDeBuild("falta o tkinter para o painel (Linux: sudo apt install python3-tk).")
+                prontos.append(compilar("painel", python, args.limpo))
             if arch == "x64" and (alvo == "instalador" or (alvo == "tudo" and os.name == "nt")):
                 prontos.append(gerar_instalador())
         print("\nCONCLUÍDO:")

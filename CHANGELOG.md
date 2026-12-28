@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.1.0
+
+- Novo painel gráfico do servidor (UCD-Painel): estado, pares, log e configurações.
+- Releases do servidor passam a incluir o painel.
+- Ícones novos para o programa, o servidor e o painel.
+
 ## 1.0.2
 - Linux: tema escuro e ícones corrigidos.
 - Servidor (Windows): inicia no arranque, pedindo administrador só uma vez.

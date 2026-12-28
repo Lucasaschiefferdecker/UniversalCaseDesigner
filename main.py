@@ -241,6 +241,8 @@ from logging_config import configure_logging
 
 
 app = QApplication(sys.argv)
+from PySide6.QtGui import QIcon
+app.setWindowIcon(QIcon(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "assets", "icons", "app.png")))
 error_dialog.attach_qt()        # erros de outras threads abrem a caixa na thread da interface
 logger = configure_logging()
 try:

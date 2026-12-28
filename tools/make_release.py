@@ -113,6 +113,10 @@ def build_all(dist):
     if os.path.isfile(server):
         files.append(os.path.join(dist, f"UCD-Servidor-{system}-{arch}{ext}"))
         shutil.copy2(server, files[-1])
+        panel = os.path.join(dist, "UCD-Servidor" + suffix, "UCD-Painel" + ext)
+        if os.path.isfile(panel):
+            files.append(os.path.join(dist, f"UCD-Painel-{system}-{arch}{ext}"))
+            shutil.copy2(panel, files[-1])
     return files
 
 

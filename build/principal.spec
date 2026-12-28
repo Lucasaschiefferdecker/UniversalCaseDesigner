@@ -23,6 +23,7 @@ for pacote in ("commands", "engine", "geometry", "gpu_accel", "objects", "projec
 dados = [
     (raiz("texture_engine", "assets", "system", "*.png"), "texture_engine/assets/system"),
     (raiz("sharing", "blue_list.json"), "sharing"),
+    (raiz("assets", "icons", "app.png"), os.path.join("assets", "icons")),
     (raiz("assets", "fonts", "ucd-emoji.ttf"), os.path.join("assets", "fonts")),
 ]
 # texture_engine/mesh_cache.py calcula a versão do cache a partir destes fontes: sem eles, um código alterado
@@ -41,5 +42,6 @@ a = Analysis(
     excludes=["tkinter", "tests", "tools", "pytest"],
 )
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="UniversalCaseDesigner", console=False, upx=False)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="UniversalCaseDesigner", console=False, upx=False,
+          icon=os.path.join(ROOT, "assets", "icons", "app.ico"))
 coll = COLLECT(exe, a.binaries, a.datas, name="UniversalCaseDesigner", upx=False)

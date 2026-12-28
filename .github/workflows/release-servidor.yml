@@ -25,7 +25,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: servidor-${{ matrix.arch }}
-          path: dist/UCD-Servidor-windows-${{ matrix.arch }}*
+          path: |
+            dist/UCD-Servidor-windows-${{ matrix.arch }}*
+            dist/UCD-Painel-windows-${{ matrix.arch }}*
 
   publicar:
     needs: compilar

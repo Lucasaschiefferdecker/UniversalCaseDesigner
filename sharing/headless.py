@@ -30,6 +30,7 @@ import threading
 import time
 from logging.handlers import RotatingFileHandler
 
+from sharing.control import ControlServer
 from sharing.addrpolicy import is_safe_remote_host
 from sharing.errors import ShareError
 from sharing.identity import NodeIdentity
@@ -420,6 +421,8 @@ class ServerHost:
         self._stop = threading.Event()
         self._dump = threading.Event()
         self.restart_requested = False
+        self.reload_requested = False          # o painel pediu para reler a configuração
+        self.log_path = None
         self._next_update = None
         self.ready = threading.Event()        # a rede subiu (testes e supervisores esperam por isto)
 
@@ -430,6 +433,34 @@ class ServerHost:
 
     def request_status(self):
         self._dump.set()
+
+    # --------------------------------------------------------------- painel
+
+    def control(self, cmd, authorized):
+        """Pedidos do painel (sharing/control.py). Sem o segredo, só o estado resumido."""
+        if cmd == "status":
+            node = self.service.node if self.service else None
+            out = {"running": True, "ready": self.ready.is_set(), "authorized": authorized, "pid": os.getpid(),
+                   "summary": "", "peers": [], "invites": [], "node_id": "", "port": None}
+            if node is not None and self.ready.is_set():
+                out.update(node_id=node.node_id, port=node.tcp_port, neighbors=len(node.peers()))
+                if authorized:
+                    out.update(summary=self.status_line(), peers=node.peers(), invites=self.invites())
+            return out
+        if not authorized:
+            return {"error": "sem permissão: abra o painel como administrador (ou com o usuário do servidor)"}
+        if cmd == "log":
+            try:
+                with open(self.log_path, "rb") as f:
+                    f.seek(max(0, os.fstat(f.fileno()).st_size - 30000))
+                    return {"text": f.read().decode("utf-8", "replace")}
+            except (OSError, TypeError):
+                return {"text": "(sem arquivo de log)"}
+        if cmd in ("stop", "restart"):
+            self.reload_requested = cmd == "restart"
+            self.request_stop("painel")
+            return {"ok": True}
+        return {"error": "pedido desconhecido"}
 
     # -------------------------------------------------------------- partida
 
@@ -577,7 +608,13 @@ class ServerHost:
         if not lock.acquire():
             log.error("a pasta de dados %s já está em uso por outro processo.", self.data_dir)
             return EXIT_BUSY
+        control = None
         try:
+            try:
+                control = ControlServer(self.data_dir, self.control)
+                control.start()
+            except OSError as exc:
+                log.warning("sem canal para o painel: %s", exc)
             if self._check_update():
                 return EXIT_OK
             if self.cfg["low_priority"]:
@@ -591,6 +628,8 @@ class ServerHost:
             if self.service is not None:
                 log.info("encerrando a rede...")
                 self.service.shutdown()
+            if control is not None:
+                control.close()
             lock.release()
             log.info("servidor encerrado.")
 
@@ -731,11 +770,26 @@ def main(argv=None):
 
     configure_logging(cfg, base_dir, args.verbose)
     host = ServerHost(cfg, base_dir)
+    host.log_path = _resolve(base_dir, cfg["logging"]["file"]) if cfg["logging"]["file"] else None
     _install_signals(host)
     try:
         code = host.run()                    # ao voltar, a rede já parou e a trava foi solta
         if host.restart_requested:
             restart_server()
+        while host.reload_requested and code == EXIT_OK:      # "Reiniciar" do painel: mesmo processo
+            console = cfg["logging"]["console"]
+            try:
+                cfg, base_dir = load_config(args.config)
+            except ConfigError as exc:
+                log.error("configuração inválida (mantida a anterior): %s", exc)
+            cfg["logging"]["console"] = console              # o executável sem janela continua sem console
+            configure_logging(cfg, base_dir, args.verbose)
+            host = ServerHost(cfg, base_dir)
+            host.log_path = _resolve(base_dir, cfg["logging"]["file"]) if cfg["logging"]["file"] else None
+            _install_signals(host)
+            code = host.run()
+            if host.restart_requested:
+                restart_server()
         return code
     except ConfigError as exc:
         log.error("configuração inválida: %s", exc)

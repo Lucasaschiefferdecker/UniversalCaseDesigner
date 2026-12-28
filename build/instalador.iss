@@ -29,6 +29,7 @@ OutputBaseFilename=UniversalCaseDesigner-Setup-{#AppVersion}-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\assets\icons\app.ico
 UninstallDisplayIcon={app}\{#AppExe}
 
 [Languages]

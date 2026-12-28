@@ -65,6 +65,7 @@ cat > "$HOME/.local/share/applications/universal-case-designer.desktop" <<FIM
 Type=Application
 Name=Universal Case Designer
 Exec="$DIR/$APP"
+Icon=$DIR/_internal/assets/icons/app.png
 Terminal=false
 Categories=Graphics;
 FIM

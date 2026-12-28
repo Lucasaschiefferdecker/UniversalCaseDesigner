@@ -74,6 +74,10 @@ def _copy_files(source_exe, folder):
     origin = os.path.dirname(source_exe)
     if os.path.normcase(source_exe) != os.path.normcase(target):
         shutil.copy2(source_exe, target)
+    from glob import escape as glob_escape, glob
+    panel = next(iter(sorted(glob(os.path.join(glob_escape(origin), "UCD-Painel*.exe")))), "")
+    if panel and os.path.normcase(origin) != os.path.normcase(folder):
+        shutil.copy2(panel, os.path.join(folder, "UCD-Painel.exe"))
     for name in ("server_config.json", "reference_nodes.json", "LICENSE.txt", "data"):
         src, dst = os.path.join(origin, name), os.path.join(folder, name)
         if os.path.exists(dst) or not os.path.exists(src):

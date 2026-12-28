@@ -38,3 +38,5 @@ PUBLICAR ATUALIZAÇÃO
 Rode  python tools\make_release.py  (gera os arquivos em dist\).
 No Linux, compile e rode os mesmos comandos para gerar os arquivos -linux.
 
+
+Painel do servidor (UCD-Painel): sai junto do servidor em dist/UCD-Servidor/. No Linux, compilar exige python3-tk.
