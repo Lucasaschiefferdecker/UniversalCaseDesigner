@@ -24,13 +24,15 @@ PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=no
+; Avisa o Explorer no fim da instalação para recarregar os ícones (o cache guarda o ícone antigo do .exe).
+ChangesAssociations=yes
 OutputDir=..\dist
 OutputBaseFilename=UniversalCaseDesigner-Setup-{#AppVersion}-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=..\assets\icons\app.ico
-UninstallDisplayIcon={app}\{#AppExe}
+SetupIconFile=..\assets\icons\updater.ico
+UninstallDisplayIcon={app}\ucd.ico
 
 [Languages]
 Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
@@ -48,12 +50,14 @@ Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 Source: "{#Origem}\*"; DestDir: "{app}"; Excludes: "\data,\medidas_padrao.json,\reference_nodes.json,\server_config.json"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Ícone dos atalhos em arquivo próprio: não depende do ícone embutido no .exe nem do cache dele.
+Source: "..\assets\icons\app.ico"; DestDir: "{app}"; DestName: "ucd.ico"; Flags: ignoreversion
 Source: "..\medidas_padrao.json"; DestDir: "{app}"; Permissions: users-modify; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "..\reference_nodes.json"; DestDir: "{app}"; Permissions: users-modify; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\ucd.ico"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\ucd.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppName}"; Flags: postinstall nowait skipifsilent runasoriginaluser

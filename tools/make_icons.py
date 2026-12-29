@@ -1,4 +1,4 @@
-"""Gera assets/icons/{app,server}.{ico,png}. Precisa só de Pillow."""
+"""Gera assets/icons/{app,server,updater}.{ico,png}. Precisa só de Pillow."""
 import os
 from PIL import Image, ImageDraw
 
@@ -43,8 +43,18 @@ def server_icon():
     return im
 
 
+def updater_icon():
+    """Seta para baixo sobre uma bandeja (instalar/atualizar)."""
+    im = base((46, 180, 110), (14, 105, 70))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([452, 170, 572, 560], 40, fill=WHITE)
+    d.polygon([(272, 470), (752, 470), (512, 720)], fill=WHITE)
+    d.rounded_rectangle([232, 770, 792, 862], 46, fill=AMBER)
+    return im
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for name, image in (("app", app_icon()), ("server", server_icon())):
+    for name, image in (("app", app_icon()), ("server", server_icon()), ("updater", updater_icon())):
         image.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, name + ".png"))
         image.save(os.path.join(OUT, name + ".ico"), sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])

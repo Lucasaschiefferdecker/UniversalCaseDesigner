@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.1.1
+
+- Windows: atalhos usam um arquivo de ícone próprio (ucd.ico) e o Explorer recarrega os ícones ao instalar.
+- Instalador/atualizador (Setup.exe) com ícone próprio.
+
 ## 1.1.0
 
 - Novo painel gráfico do servidor (UCD-Painel): estado, pares, log e configurações.

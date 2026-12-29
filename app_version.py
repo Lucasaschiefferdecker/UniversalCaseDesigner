@@ -10,10 +10,10 @@ O repositório abaixo é um LINK DE EXEMPLO. O workflow de Release do GitHub o t
 (tools/set_repo.py); para compilar à mão, rode antes: python tools/set_repo.py dono/repositorio
 """
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 # Servidor dedicado compilado (UCD-Servidor): versão e Releases próprias, com tag "server-v<versão>".
 # Rodando pelo código-fonte, tudo (inclusive o servidor) segue a versão do programa.
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.1.1"
 SERVER_TAG_PREFIX = "server-v"
 
 GITHUB_OWNER = "Lucasaschiefferdecker"
