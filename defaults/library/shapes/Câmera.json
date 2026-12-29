@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Câmera",
+  "tag": "",
+  "objects": [
+    {
+      "id": "3b11ea1e-0bb2-412a-95ca-18d0105c7a2c",
+      "nome": "Círculo",
+      "tipo": "circle",
+      "papel": "camera",
+      "perfurante_forcado": false,
+      "profundidade_mm": 1.0,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": -5.684341886080802e-14,
+      "y": 0.0,
+      "raio": 7.915709144291406
+    }
+  ]
+}

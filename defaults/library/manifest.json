@@ -1,0 +1,14 @@
+{
+  "sets": [
+    {"id": "conjunto-3-cameras", "file": "3 Cameras.json"},
+    {"id": "conjunto-volume-power", "file": "Volume + Power.json"}
+  ],
+  "shapes": [
+    {"id": "forma-camera", "file": "Câmera.json"},
+    {"id": "forma-flash", "file": "Flash.json"},
+    {"id": "forma-microfone", "file": "Microfone.json"},
+    {"id": "forma-conector-p2", "file": "Conector P2.json"},
+    {"id": "forma-botao-power", "file": "Botão de power.json"},
+    {"id": "forma-botao-volume", "file": "Botão de volume.json"}
+  ]
+}

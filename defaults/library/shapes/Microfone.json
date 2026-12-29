@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Microfone",
+  "tag": "",
+  "objects": [
+    {
+      "id": "ec29248a-19fb-41f0-be1b-9532e77a366f",
+      "nome": "Microfone",
+      "tipo": "circle",
+      "papel": "furo_microfone",
+      "perfurante_forcado": false,
+      "profundidade_mm": null,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": 0.0,
+      "y": 0.0,
+      "raio": 0.75
+    }
+  ]
+}

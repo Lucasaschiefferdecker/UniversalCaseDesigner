@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "3 Cameras",
+  "tag": "Cameras",
+  "objects": [
+    {
+      "id": "957937b9-d652-4876-b6d7-cc50bc19100c",
+      "nome": "Círculo",
+      "tipo": "circle",
+      "papel": "camera",
+      "perfurante_forcado": false,
+      "profundidade_mm": 1.0,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": -5.684341886080802e-14,
+      "y": -17.37454085276886,
+      "raio": 7.915709144291406
+    },
+    {
+      "id": "3b11ea1e-0bb2-412a-95ca-18d0105c7a2c",
+      "nome": "Círculo",
+      "tipo": "circle",
+      "papel": "camera",
+      "perfurante_forcado": false,
+      "profundidade_mm": 1.0,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": -5.684341886080802e-14,
+      "y": -5.684341886080802e-14,
+      "raio": 7.915709144291406
+    },
+    {
+      "id": "21ea86f4-e02f-45cf-b15e-ae4aec4f3261",
+      "nome": "Círculo",
+      "tipo": "circle",
+      "papel": "camera",
+      "perfurante_forcado": false,
+      "profundidade_mm": 1.0,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": -5.684341886080802e-14,
+      "y": 17.374540852768803,
+      "raio": 7.915709144291406
+    }
+  ]
+}

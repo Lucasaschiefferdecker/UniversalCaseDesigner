@@ -135,6 +135,17 @@ def compilar(chave, python, limpo):
     return publicar(alvo)
 
 
+def preparar_painel(python, limpo):
+    """Compila o painel e deixa a cópia que build/servidor.spec embute no servidor."""
+    if subprocess.run([python, "-c", "import tkinter"]).returncode != 0:
+        raise ErroDeBuild("falta o tkinter para o painel (Linux: sudo apt install python3-tk).")
+    painel = compilar("painel", python, limpo)
+    copia = os.path.join(TRABALHO, "UCD-Painel.bin")
+    shutil.copy2(painel, copia)
+    os.environ["UCD_PAINEL"] = copia
+    return painel
+
+
 def achar_iscc():
     """Caminho do ISCC.exe (Inno Setup 7 ou 6), ou None."""
     iscc = shutil.which("ISCC")
@@ -267,11 +278,10 @@ def main():
                 obter_iscc()                  # antes da compilação demorada
             os.makedirs(TRABALHO, exist_ok=True)
             python = preparar_python(args.sem_venv)
-            prontos += [compilar(c, python, args.limpo) for c in chaves]
-            if "servidor" in chaves:          # o painel vai na mesma pasta do servidor
-                if subprocess.run([python, "-c", "import tkinter"]).returncode != 0:
-                    raise ErroDeBuild("falta o tkinter para o painel (Linux: sudo apt install python3-tk).")
-                prontos.append(compilar("painel", python, args.limpo))
+            for chave in chaves:
+                if chave == "servidor":       # o painel é compilado antes: vai dentro do servidor e na mesma pasta
+                    prontos.append(preparar_painel(python, args.limpo))
+                prontos.append(compilar(chave, python, args.limpo))
             if arch == "x64" and (alvo == "instalador" or (alvo == "tudo" and os.name == "nt")):
                 prontos.append(gerar_instalador())
         print("\nCONCLUÍDO:")

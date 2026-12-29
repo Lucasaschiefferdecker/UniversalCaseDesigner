@@ -169,6 +169,14 @@ class DraggableLibraryPanel(QWidget):
         refresh_button.clicked.connect(self.refresh)
         layout.addWidget(refresh_button)
 
+        restore_button = QPushButton("Restaurar padrões")
+        restore_button.setToolTip(
+            "Traz de volta os itens que vêm com o programa e que você "
+            "excluiu ou renomeou. Os seus itens não são alterados."
+        )
+        restore_button.clicked.connect(self.restore_default_items)
+        layout.addWidget(restore_button)
+
         self.refresh()
 
     # ==================================================
@@ -196,6 +204,10 @@ class DraggableLibraryPanel(QWidget):
     def emit_request(self, path):
         raise NotImplementedError
 
+    def do_restore(self):
+        """Repõe os itens padrão e devolve quantos voltaram."""
+        raise NotImplementedError
+
     # ==================================================
     # MECÂNICA COMUM (lista / inserir / menu de contexto)
     # ==================================================
@@ -210,6 +222,28 @@ class DraggableLibraryPanel(QWidget):
             item.setData(self._PATH_ROLE, data["path"])
             item.setData(self._NAME_ROLE, self.item_name(data))
             self.list_widget.addItem(item)
+
+    def restore_default_items(self):
+
+        try:
+            restored = self.do_restore()
+        except OSError as exc:
+            QMessageBox.warning(
+                self,
+                self.DIALOG_TITLE,
+                f"Não foi possível restaurar os padrões:\n{exc}"
+            )
+            return
+
+        self.refresh()
+
+        QMessageBox.information(
+            self,
+            self.DIALOG_TITLE,
+            f"Itens padrão restaurados: {restored}."
+            if restored else
+            "Todos os itens padrão já estão na lista."
+        )
 
     def insert_item(self, item):
         path = item.data(self._PATH_ROLE)
@@ -284,7 +318,8 @@ class DraggableLibraryPanel(QWidget):
             self,
             f"Excluir {self.NOUN}",
             f'Excluir {self.NOUN_WITH_ARTICLE} "{current_name}"?\n'
-            "Essa ação não pode ser desfeita.",
+            "Essa ação não pode ser desfeita (só os itens que vêm com o "
+            "programa voltam em \"Restaurar padrões\").",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No
         )

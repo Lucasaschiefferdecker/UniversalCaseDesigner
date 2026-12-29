@@ -20,6 +20,10 @@ def app_dir():
 def main_background():
     base = app_dir()
     os.chdir(base)
+    if getattr(sys, "frozen", False):
+        from sharing.server_service import sync_panel
+
+        sync_panel(str(base))                # painel na mesma pasta, sempre da mesma versão
     from updates.installer import can_write
 
     if not can_write(str(base)):             # instalado em Arquivos de Programas: só data/ é gravável
@@ -64,6 +68,9 @@ def _service_action(argv):
     if not argv:                             # padrão: instala no arranque; se recusar o UAC, roda só agora
         if service.installed():
             from sharing.winsetup import _run_hidden
+
+            if service.needs_reinstall() and service.request("install"):
+                return 0
 
             _run_hidden(["schtasks", "/Run", "/TN", service.TASK_NAME])
             return 0

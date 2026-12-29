@@ -4,10 +4,15 @@ import os
 
 ROOT = os.path.dirname(SPECPATH)
 
+dados = [(os.path.join(ROOT, "sharing", "blue_list.json"), "sharing")]
+painel = os.environ.get("UCD_PAINEL")       # definido por build.py: o painel vai DENTRO do servidor
+if painel:
+    dados.append((painel, "painel"))
+
 a = Analysis(
     [os.path.join(ROOT, "main_terminal_background.py")],
     pathex=[ROOT],
-    datas=[(os.path.join(ROOT, "sharing", "blue_list.json"), "sharing")],
+    datas=dados,
     excludes=["PySide6", "shiboken6", "numpy", "scipy", "PIL", "manifold3d", "tkinter", "tests", "tools",
               "pytest"],
 )

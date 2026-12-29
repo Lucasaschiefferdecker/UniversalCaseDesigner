@@ -1,9 +1,8 @@
 """
 Gera os arquivos da Release do GitHub (sem Qt):
 
-    python tools/make_release.py            ->  em dist/: UniversalCaseDesigner-source.zip e, se já houver
-                                                compilação deste sistema (build/build.py), o pacote do programa
-                                                e o executável do servidor (o SHA-256 o próprio GitHub informa)
+    python tools/make_release.py            ->  em dist/, o que já foi compilado neste sistema (build/build.py):
+                                                Setup, pacote Portatil e servidor (com o painel embutido)
     python tools/make_release.py --sign chave_privada.hex   (também gera .sig; use com UPDATE_PUBLIC_KEY_HEX)
     python tools/make_release.py --zip arquivo   (só mostra o SHA-256 e gera o .sig de um arquivo pronto)
     python tools/make_release.py --gen-key  ->  imprime um par de chaves Ed25519 (hex)
@@ -25,28 +24,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from updates.platform_info import arch_tag, os_tag  # noqa: E402
-SKIP_DIRS = {"__pycache__", ".git", ".github", ".pytest_cache", ".ruff_cache", "dist", "tests", "_venv", "_venv-x64",
-             "_venv-x86", "_trabalho", ".venv", "venv"}
-SKIP_ROOT_DIRS = {"data"}       # dados de quem gera a Release (inclui a chave do nó): nunca vão no pacote
 SKIP_ROOT_FILES = {"server_config.json"}
 SKIP_SUFFIX = (".pyc", ".ucdproj", ".backup", ".log")
 
 
-def build_zip(out_path):
-    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:
-        for base, dirs, files in os.walk(ROOT):
-            skip = SKIP_DIRS | SKIP_ROOT_DIRS if base == ROOT else SKIP_DIRS
-            dirs[:] = sorted(d for d in dirs if d not in skip)
-            for name in sorted(files):
-                if name.endswith(SKIP_SUFFIX) or (base == ROOT and name in SKIP_ROOT_FILES):
-                    continue
-                full = os.path.join(base, name)
-                z.write(full, os.path.relpath(full, ROOT).replace(os.sep, "/"))
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", help="usar um .zip já pronto em vez de gerar o do código-fonte")
+    ap.add_argument("--zip", help="só assinar/conferir um arquivo já pronto")
     ap.add_argument("--sign", help="arquivo com a chave privada Ed25519 (hex)")
     ap.add_argument("--gen-key", action="store_true")
     args = ap.parse_args()
@@ -98,11 +82,10 @@ def build_all(dist):
     os.makedirs(dist, exist_ok=True)
     system, ext, arch = os_tag(), ".exe" if os.name == "nt" else "", arch_tag()
     suffix = "" if arch == "x64" else "-" + arch      # build.py: dist/<nome> (x64) ou dist/<nome>-<arch>
-    files = [os.path.join(dist, "UniversalCaseDesigner-source.zip")]
-    build_zip(files[0])
+    files = []
     folder = os.path.join(dist, "UniversalCaseDesigner" + suffix)
     if os.path.isfile(os.path.join(folder, "UniversalCaseDesigner" + ext)):
-        files.append(os.path.join(dist, f"UniversalCaseDesigner-{system}-{arch}.zip"))
+        files.append(os.path.join(dist, f"UniversalCaseDesigner-Portatil-{system}-{arch}.zip"))
         linux = [os.path.join(ROOT, "build", "instalar_linux.sh")] if system == "linux" else []
         build_app_zip(folder, files[-1], linux)
     if os.name == "nt":
@@ -113,10 +96,6 @@ def build_all(dist):
     if os.path.isfile(server):
         files.append(os.path.join(dist, f"UCD-Servidor-{system}-{arch}{ext}"))
         shutil.copy2(server, files[-1])
-        panel = os.path.join(dist, "UCD-Servidor" + suffix, "UCD-Painel" + ext)
-        if os.path.isfile(panel):
-            files.append(os.path.join(dist, f"UCD-Painel-{system}-{arch}{ext}"))
-            shutil.copy2(panel, files[-1])
     return files
 
 

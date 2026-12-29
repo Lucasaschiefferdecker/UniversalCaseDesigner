@@ -105,30 +105,14 @@ def _open(url, timeout, accept):
 
 
 def current_version():
-    """Versão do programa que está rodando (o servidor compilado tem a sua própria)."""
-    return app_version.SERVER_VERSION if current_product() == SERVER_PRODUCT else app_version.APP_VERSION
-
-
-def newest_server_release(docs):
-    """A maior Release publicada com tag server-v*, com o prefixo retirado da tag. None se não houver."""
-    best = None
-    for doc in docs if isinstance(docs, list) else []:
-        if not isinstance(doc, dict) or doc.get("draft") or doc.get("prerelease"):
-            continue
-        tag = str(doc.get("tag_name") or "")
-        if not tag.startswith(app_version.SERVER_TAG_PREFIX):
-            continue
-        version = tag[len(app_version.SERVER_TAG_PREFIX):]
-        if parse_version(version) and (best is None or is_newer(version, best["tag_name"])):
-            best = dict(doc, tag_name=version)
-    return best
+    """Programa e servidor seguem a mesma versão."""
+    return app_version.APP_VERSION
 
 
 def api_url():
     override = os.environ.get("UCD_UPDATE_API_URL") if dev_overrides_allowed() else None
     base = (override or API_BASE).rstrip("/")
-    releases = f"{base}/repos/{app_version.GITHUB_OWNER}/{app_version.GITHUB_REPO}/releases"
-    return releases + ("?per_page=100" if current_product() == SERVER_PRODUCT else "/latest")
+    return f"{base}/repos/{app_version.GITHUB_OWNER}/{app_version.GITHUB_REPO}/releases/latest"
 
 
 # ------------------------------------------------------------------- escolha
@@ -178,7 +162,7 @@ def pick_asset(assets, frozen=None, windows=None, product=None, onefile=None, se
     """
     Escolhe o arquivo da Release conforme COMO o programa está rodando. Nunca mistura os tipos:
 
-    - código-fonte (.py): `*-source.zip` (ou um .zip sem sistema no nome);
+    - código-fonte (.py): a Release não traz pacote próprio; usa o "Source code" que o GitHub gera (zipball);
     - executável: arquivo do mesmo produto e sistema. Onefile prefere o binário solto (`UCD-Servidor.exe`,
       `UCD-Servidor-linux`); modo pasta (executável + `_internal`) precisa do .zip (`*-windows.zip`/`*-linux.zip`).
     - executável: a arquitetura do nome (`x64`, `x86`, `arm64`) tem de ser a do programa. Arquivo sem
@@ -193,7 +177,7 @@ def pick_asset(assets, frozen=None, windows=None, product=None, onefile=None, se
     valid = [a for a in assets if a.get("browser_download_url")
              and not str(a.get("name", "")).lower().endswith((".sig", ".sha256", ".sha256sum"))]
     named = [(str(a.get("name", "")).lower(), a) for a in valid]
-    os_marks = {"win", "windows", "win32", "win64", "linux", "mac", "macos", "setup", "portable"}
+    os_marks = {"win", "windows", "win32", "win64", "linux", "mac", "macos", "setup", "portable", "portatil"}
 
     if not frozen:
         zips = [(n, a) for n, a in named if n.endswith(".zip") and not n.startswith(SERVER_PRODUCT)]
@@ -209,7 +193,7 @@ def pick_asset(assets, frozen=None, windows=None, product=None, onefile=None, se
                 return a
     named = [(n, a) for n, a in named if not is_setup_name(n)]
     wanted = {"win", "windows", "win32", "win64"} if windows else {"linux"}
-    other = os_marks - wanted - {"setup", "portable"}
+    other = os_marks - wanted - {"setup", "portable", "portatil"}
     zips, binaries = [], []
     for n, a in named:
         if not n.startswith(product) or _tokens(n) & (other | {"source", "src"}):
@@ -312,8 +296,6 @@ def check_latest(installed=None, timeout=CHECK_TIMEOUT):
     except (socket.timeout, TimeoutError, ConnectionError, OSError) as exc:
         return CheckResult(CheckResult.OFFLINE, message=str(exc))
 
-    if current_product() == SERVER_PRODUCT:
-        doc = newest_server_release(doc)
     release = parse_release(doc)
     if release is None:
         return CheckResult(CheckResult.UP_TO_DATE)

@@ -4,6 +4,7 @@ from shapes_manager import (
     list_shapes,
     rename_shape,
     delete_shape,
+    restore_default_shapes,
     shape_display_label,
     SHAPE_DRAG_MIME_TYPE
 )
@@ -63,6 +64,9 @@ class ShapesPanel(DraggableLibraryPanel):
 
     def do_delete(self, path):
         delete_shape(path)
+
+    def do_restore(self):
+        return restore_default_shapes()
 
     def emit_request(self, path):
         self.basic_shape_requested.emit(path)

@@ -1,4 +1,5 @@
 from app_paths import data_dir
+from default_library import ensure_defaults, restore_defaults
 
 from library_manager import (
     save_set as _save_set,
@@ -22,9 +23,9 @@ isso este módulo reaproveita save_set/list_sets/rename_set/delete_set
 de library_manager.py, só que apontando para uma pasta diferente,
 em vez de duplicar a lógica de arquivo.
 
-A pasta não vem mais povoada com nenhuma forma padrão: ela começa
-vazia e só contém o que o usuário salvar pela interface (canvas ->
-"Salvar como forma rápida...").
+A pasta recebe as formas padrão que vêm com o programa (ver
+default_library.py), somadas ao que o usuário salvar pela interface
+(canvas -> "Salvar como forma rápida...").
 """
 
 
@@ -46,7 +47,9 @@ def library_shapes_dir():
     salvos, em "data/library/sets".
     """
 
-    return data_dir("library", "shapes")
+    path = data_dir("library", "shapes")
+    ensure_defaults("shapes", path)
+    return path
 
 
 def save_shape(name, objects):
@@ -70,6 +73,11 @@ def rename_shape(path, new_name):
 
 def delete_shape(path):
     return _delete_set(path)
+
+
+def restore_default_shapes():
+    """Repõe as formas padrão que faltam (ver default_library.py). Devolve quantas voltaram."""
+    return restore_defaults("shapes", library_shapes_dir())
 
 
 def shape_display_label(data):

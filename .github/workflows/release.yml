@@ -1,4 +1,4 @@
-name: Release do programa
+name: Release
 on:
   push:
     tags: ["v*"]
@@ -6,11 +6,13 @@ on:
 permissions:
   contents: read
 
+# Programa, servidor e painel: mesma versão, recompilados juntos em toda Release.
 jobs:
-  publicar:
+  compilar:
     runs-on: windows-latest
-    permissions:
-      contents: write
+    strategy:
+      matrix:
+        arch: [x64, x86]
     steps:
       - uses: actions/checkout@v4
       - name: A tag precisa ser igual a APP_VERSION
@@ -19,18 +21,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          architecture: ${{ matrix.arch }}
       - run: python tools/set_repo.py $env:GITHUB_REPOSITORY
-      - run: choco install innosetup -y --no-progress
-      - run: python build/build.py instalador
+      - if: matrix.arch == 'x64'
+        run: choco install innosetup -y --no-progress
+      - if: matrix.arch == 'x64'
+        run: python build/build.py instalador
+      - run: python build/build.py servidor
       - run: python tools/make_release.py
-      - name: Notas só desta versão
-        shell: bash
-        run: |
-          awk -v v="${GITHUB_REF_NAME#v}" '{sub(/\r$/,"")} /^## /{p=($2==v); next} p' CHANGELOG.md > notas.md
-          grep -q . notas.md || echo "Versão ${GITHUB_REF_NAME#v}" > notas.md
-      - shell: bash
-        env:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*-Setup-*.exe
+            dist/UCD-Servidor-windows-${{ matrix.arch }}.exe
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: python3 tools/release_notes.py > notas.md
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" dist/*-source.zip* dist/*-windows-x64.zip* dist/*-Setup-*-x64.exe*
+          gh release create "$GITHUB_REF_NAME" dist/*
           --latest --title "Universal Case Designer ${GITHUB_REF_NAME#v}" --notes-file notas.md

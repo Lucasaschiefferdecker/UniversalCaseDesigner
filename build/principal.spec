@@ -23,6 +23,10 @@ for pacote in ("commands", "engine", "geometry", "gpu_accel", "objects", "projec
 dados = [
     (raiz("texture_engine", "assets", "system", "*.png"), "texture_engine/assets/system"),
     (raiz("sharing", "blue_list.json"), "sharing"),
+    # Conjuntos e formas rápidas padrão (default_library.py).
+    (raiz("defaults", "library", "manifest.json"), "defaults/library"),
+    (raiz("defaults", "library", "sets", "*.json"), "defaults/library/sets"),
+    (raiz("defaults", "library", "shapes", "*.json"), "defaults/library/shapes"),
     (raiz("assets", "icons", "app.png"), os.path.join("assets", "icons")),
     (raiz("assets", "fonts", "ucd-emoji.ttf"), os.path.join("assets", "fonts")),
 ]

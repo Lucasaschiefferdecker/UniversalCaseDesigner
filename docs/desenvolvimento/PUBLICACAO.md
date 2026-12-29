@@ -18,7 +18,7 @@
     agendada não instala sozinha (instala ao abrir o programa). Instalado "só para mim" atualiza sem perguntas.
   - Só o programa instalado pelo Setup usa o Setup. A pasta portátil continua usando o `.zip`, e o modo
     `--server` e o UCD-Servidor trocam os arquivos direto.
-- **Linux:** o `-linux.zip` traz `instalar_linux.sh` (manual, ou `--silent`). As atualizações usam o mesmo `.zip`.
+- **Linux:** o `-Portatil-linux-x64.zip` traz `instalar_linux.sh` (manual, ou `--silent`). As atualizações usam o mesmo `.zip`.
 
 ## Servidor (`main_terminal.py`, `--server`, UCD-Servidor)
 Atualização automática **ligada por padrão**: confere ao iniciar e a cada `updates.interval_hours` (6), instala e
@@ -30,10 +30,10 @@ No Linux com systemd, o usuário do serviço precisa poder gravar na pasta do pr
 ## Qual arquivo cada instalação baixa
 | Como está rodando | Arquivo da Release |
 |---|---|
-| Python (qualquer sistema) | `UniversalCaseDesigner-source.zip` |
+| Python (qualquer sistema) | "Source code" gerado pelo GitHub |
 | Instalado pelo Setup, Windows 64 bits | `UniversalCaseDesigner-Setup-<versão>-x64.exe` |
-| Portátil, Windows 64 bits | `UniversalCaseDesigner-windows-x64.zip` |
-| Programa compilado, Linux 64 bits | `UniversalCaseDesigner-linux-x64.zip` |
+| Portátil, Windows 64 bits | `UniversalCaseDesigner-Portatil-windows-x64.zip` |
+| Programa compilado, Linux 64 bits | `UniversalCaseDesigner-Portatil-linux-x64.zip` |
 | Servidor, Windows | `UCD-Servidor-windows-x64.exe` ou `-x86.exe` |
 | Servidor, Linux | `UCD-Servidor-linux-x64` ou `-x86` |
 
@@ -52,18 +52,13 @@ verificado, bloqueado nem encerrado. Arquivos em uso (inclusive o `.exe` dele) s
 vez que a janela devolve a rede a ele.
 
 ## Como publicar uma versão
-Programa: aumente `APP_VERSION`, faça o commit e envie `git tag v1.0.0 && git push origin main v1.0.0`.
+Aumente `APP_VERSION`, escreva a seção da versão no `CHANGELOG.md`, faça o commit e envie
+`git tag v1.2.0 && git push origin main v1.2.0`. O workflow recompila programa, servidor (64 e 32 bits) e painel e
+publica tudo numa Release só, haja ou não mudança em cada um. Não existem mais tags `server-v*`.
 
-Servidor compilado: aumente `SERVER_VERSION`, faça o commit e envie
-`git tag server-v1.0.0 && git push origin main server-v1.0.0`. Essas Releases **não** podem ser marcadas como
-"Latest" (o workflow já cuida disso), porque o programa principal consulta a Release "Latest".
+No Linux a distribuição oficial é o código-fonte ("Source code" da própria Release).
 
-No Linux a distribuição oficial é o código-fonte, publicado nas Releases do programa. Quem roda o servidor pelo
-código Python recebe as atualizações dessas Releases, não das Releases `server-v`.
-
-À mão: `python tools/set_repo.py dono/repositorio`, `python build/build.py ...`, `python tools/make_release.py` e
-anexe à Release apenas os arquivos do que está publicando. Os executáveis Linux da tabela acima só existirão
-quando forem publicados.
+À mão: `python tools/set_repo.py dono/repositorio`, `python build/build.py tudo` e `python tools/make_release.py`.
 
 Enquanto `app_version.py` apontar para `usuario-exemplo`, nada é consultado nem instalado.
 

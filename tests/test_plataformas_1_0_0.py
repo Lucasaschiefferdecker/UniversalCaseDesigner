@@ -85,15 +85,20 @@ def test_set_repo(tmp_path):
         set_repo("errado", str(path))
 
 
-def test_servidor_compilado_tem_versao_e_releases_proprias(monkeypatch):
-    docs = [{"tag_name": "v9.0.0"}, {"tag_name": "server-v1.0.2"}, {"tag_name": "server-v1.0.10"},
-            {"tag_name": "server-v2.0.0", "draft": True}]
-    assert github.newest_server_release(docs)["tag_name"] == "1.0.10"
-    assert github.newest_server_release([{"tag_name": "v1.0.0"}]) is None
-    monkeypatch.setattr(github, "current_product", lambda: github.SERVER_PRODUCT)
-    assert github.api_url().endswith("/releases?per_page=100")
-    monkeypatch.setattr(github.app_version, "SERVER_VERSION", "3.1.0")
-    assert github.current_version() == "3.1.0"
-    monkeypatch.setattr(github, "current_product", lambda: github.APP_PRODUCT)
-    assert github.api_url().endswith("/releases/latest")
-    assert github.current_version() == github.app_version.APP_VERSION
+def test_servidor_e_programa_seguem_a_mesma_release(monkeypatch):
+    for product in (github.SERVER_PRODUCT, github.APP_PRODUCT):
+        monkeypatch.setattr(github, "current_product", lambda p=product: p)
+        assert github.api_url().endswith("/releases/latest")
+        assert github.current_version() == github.app_version.APP_VERSION
+
+
+def test_release_sem_source_e_com_portatil():
+    names = ["UniversalCaseDesigner-Portatil-windows-x64.zip", "UniversalCaseDesigner-Setup-1.1.1-x64.exe",
+             "UCD-Servidor-windows-x64.exe", "UCD-Servidor-windows-x86.exe"]
+    assets = [{"name": n, "browser_download_url": "https://github.com/x/" + n} for n in names]
+    args = dict(frozen=True, windows=True, onefile=False, setup=False, arch="x64")
+    assert github.pick_asset(assets, product=github.APP_PRODUCT, **args)["name"] == names[0]
+    # código-fonte: nenhum arquivo anexado serve; vale o "Source code" do GitHub
+    assert github.pick_asset(assets, frozen=False, windows=True) is None
+    doc = {"tag_name": "v9.0.0", "assets": assets, "zipball_url": "https://api.github.com/zip"}
+    assert github.parse_release(doc, frozen=False).download_url == doc["zipball_url"]

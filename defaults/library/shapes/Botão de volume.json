@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Botão de volume",
+  "tag": "",
+  "objects": [
+    {
+      "id": "1e470170-0ee1-4f61-8a39-aa8cf1a0851b",
+      "nome": "Botão volume 1",
+      "tipo": "rectangle",
+      "papel": "botao_volume",
+      "perfurante_forcado": false,
+      "profundidade_mm": null,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": 1.1102230246251565e-16,
+      "y": 0.0,
+      "largura": 3.146583017707145,
+      "altura": 21.068315718409302,
+      "raio_canto": 1.0
+    }
+  ]
+}

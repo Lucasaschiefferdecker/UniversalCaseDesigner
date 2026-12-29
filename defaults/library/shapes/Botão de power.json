@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Botão de power",
+  "tag": "",
+  "objects": [
+    {
+      "id": "74675d4a-3b41-4d37-9dfb-cea877e03fd5",
+      "nome": "Botão power",
+      "tipo": "rectangle",
+      "papel": "botao_power",
+      "perfurante_forcado": false,
+      "profundidade_mm": null,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": -1.1102230246251565e-16,
+      "y": 0.0,
+      "largura": 3.375740885533509,
+      "altura": 15.387423679222387,
+      "raio_canto": 1.0
+    }
+  ]
+}

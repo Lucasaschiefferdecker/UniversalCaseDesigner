@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Conector P2",
+  "tag": "",
+  "objects": [
+    {
+      "id": "bb455482-101f-48cd-bd2e-3e636c0eed20",
+      "nome": "Microfone",
+      "tipo": "circle",
+      "papel": "conector_p2",
+      "perfurante_forcado": false,
+      "suavizacao_furo_mm": null,
+      "profundidade_mm": null,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": 0.0,
+      "y": 1.734723475976807e-17,
+      "raio": 2.0
+    }
+  ]
+}

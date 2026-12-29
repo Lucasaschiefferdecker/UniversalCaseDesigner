@@ -9,6 +9,7 @@ logger = logging.getLogger("UniversalCaseDesigner")
 from PySide6.QtCore import QStandardPaths
 
 from app_paths import data_dir
+from default_library import ensure_defaults, restore_defaults
 
 
 _MIGRATED_MARKER = ".migrated"
@@ -38,6 +39,7 @@ def library_sets_dir():
 
     path = data_dir("library", "sets")
     _migrate_old_sets(path)
+    ensure_defaults("sets", path)      # depois da migração: itens antigos iguais a um padrão não duplicam
     return path
 
 
@@ -289,6 +291,11 @@ def delete_set(path):
     """
 
     os.remove(path)
+
+
+def restore_default_sets():
+    """Repõe os conjuntos padrão que faltam (ver default_library.py). Devolve quantos voltaram."""
+    return restore_defaults("sets", library_sets_dir())
 
 
 def set_display_label(data):

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Flash",
+  "tag": "",
+  "objects": [
+    {
+      "id": "5ff7593e-01d7-48c8-8da9-1e42e553e07f",
+      "nome": "Círculo",
+      "tipo": "circle",
+      "papel": "flash",
+      "perfurante_forcado": false,
+      "suavizacao_furo_mm": null,
+      "profundidade_mm": null,
+      "tolerancia_mm": 0.0,
+      "anchor": "device_center",
+      "relative_to": null,
+      "x": 1.7763568394002505e-15,
+      "y": 0.0,
+      "raio": 2.4783402922412763
+    }
+  ]
+}

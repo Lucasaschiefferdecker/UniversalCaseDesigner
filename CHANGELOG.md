@@ -1,5 +1,25 @@
 # Histórico de versões
 
+## 1.2.0
+
+**Conjuntos e formas rápidas padrão**
+- O programa já vem com 2 conjuntos (3 Cameras, Volume + Power) e 6 formas rápidas (Câmera, Flash, Microfone,
+  Conector P2, Botão de power, Botão de volume).
+- Eles se somam aos itens que você salvou. A atualização não apaga nada da sua biblioteca.
+- Padrão excluído continua excluído; o botão **Restaurar padrões**, em cada aba, traz de volta.
+
+**Versão única e servidor**
+- Programa e servidor passam a ter a mesma versão e sair na mesma Release; o servidor é recompilado em toda versão nova.
+- Painel do servidor embutido no UCD-Servidor: fica na mesma pasta, com atalho no Menu Iniciar.
+- Abrir um UCD-Servidor novo substitui o que já estava instalado.
+
+**Downloads**
+- A versão portátil passa a se chamar `UniversalCaseDesigner-Portatil-…`.
+- A Release deixa de anexar `UniversalCaseDesigner-source.zip` (use o "Source code" do GitHub).
+
+**Atenção:** quem tem o UCD-Servidor 1.1.1 ou anterior precisa baixar o novo e abrir uma vez. O antigo não se
+atualiza sozinho para esta versão; a configuração e os dados são mantidos.
+
 ## 1.1.1
 
 - Windows: atalhos usam um arquivo de ícone próprio (ucd.ico) e o Explorer recarrega os ícones ao instalar.

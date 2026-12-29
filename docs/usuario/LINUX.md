@@ -1,7 +1,7 @@
 # Linux
 
 ## Instalar
-Por enquanto a distribuição oficial é o código Python: descompacte `UniversalCaseDesigner-source.zip` e, na pasta:
+Por enquanto a distribuição oficial é o código Python: na página da Release baixe "Source code (zip)", descompacte e, na pasta:
 
     python3 -m venv .venv
     . .venv/bin/activate

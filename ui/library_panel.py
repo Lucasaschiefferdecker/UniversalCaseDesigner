@@ -4,6 +4,7 @@ from library_manager import (
     list_sets,
     rename_set,
     delete_set,
+    restore_default_sets,
     set_display_label,
     LIBRARY_DRAG_MIME_TYPE
 )
@@ -52,6 +53,9 @@ class LibraryPanel(DraggableLibraryPanel):
 
     def do_delete(self, path):
         delete_set(path)
+
+    def do_restore(self):
+        return restore_default_sets()
 
     def emit_request(self, path):
         self.library_set_requested.emit(path)
