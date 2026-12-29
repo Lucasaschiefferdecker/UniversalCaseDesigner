@@ -23,9 +23,14 @@ jobs:
       - run: choco install innosetup -y --no-progress
       - run: python build/build.py instalador
       - run: python tools/make_release.py
+      - name: Notas só desta versão
+        shell: bash
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '{sub(/\r$/,"")} /^## /{p=($2==v); next} p' CHANGELOG.md > notas.md
+          grep -q . notas.md || echo "Versão ${GITHUB_REF_NAME#v}" > notas.md
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" dist/*-source.zip* dist/*-windows-x64.zip* dist/*-Setup-*-x64.exe*
-          --latest --title "Universal Case Designer ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
+          --latest --title "Universal Case Designer ${GITHUB_REF_NAME#v}" --notes-file notas.md
