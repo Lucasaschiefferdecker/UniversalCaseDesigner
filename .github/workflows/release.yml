@@ -37,6 +37,7 @@ jobs:
             dist/*.zip
             dist/*-Setup-*.exe
             dist/UCD-Servidor-windows-${{ matrix.arch }}.exe
+            dist/*.sha256
 
   publicar:
     needs: compilar

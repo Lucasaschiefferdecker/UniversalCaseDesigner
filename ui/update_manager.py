@@ -14,6 +14,7 @@ import os
 
 import sys
 import threading
+import time
 from dataclasses import dataclass
 
 import app_version
@@ -30,6 +31,16 @@ log = logging.getLogger("ucd.ui.update_manager")
 
 CHECK_INTERVAL_MS = 30 * 60 * 1000
 RETRY_INTERVAL_MS = 3 * 60 * 1000
+MAX_WAIT_MS = 65 * 60 * 1000
+
+
+def next_check_ms(unverified, retry_at, now=None):
+    """Com o limite do GitHub estourado, espera a renovação em vez de insistir."""
+    if unverified and retry_at:
+        wait = int((retry_at - (time.time() if now is None else now) + 5) * 1000)
+        if wait > 0:
+            return min(wait, MAX_WAIT_MS)
+    return RETRY_INTERVAL_MS if unverified else CHECK_INTERVAL_MS
 
 
 def updates_disabled():
@@ -41,7 +52,9 @@ def updates_disabled():
 class StartupOutcome:
     exit_app: bool = False
     pending: object = None      # Release que ficou pendente (não deu para instalar)
-    unverified: bool = False    # não deu nem para conferir (sem internet)
+    unverified: bool = False    # não deu para conferir
+    message: str = ""         # por quê
+    retry_at: float = 0.0
 
 
 def auto_enabled():
@@ -104,7 +117,7 @@ def run_startup_gate(app):
             return StartupOutcome(exit_app=True)
         return StartupOutcome(pending=result.release)
     if result.status in (CheckResult.OFFLINE, CheckResult.ERROR):
-        return StartupOutcome(unverified=True)
+        return StartupOutcome(unverified=True, message=result.message, retry_at=result.retry_at)
     return StartupOutcome()
 
 
@@ -117,6 +130,8 @@ class UpdateManager(QObject):
         self._window = window
         self._pending = getattr(startup, "pending", None)
         self._unverified = bool(getattr(startup, "unverified", False))
+        self._message = getattr(startup, "message", "")
+        self._retry_at = getattr(startup, "retry_at", 0.0)
         self._dialog_open = False
         self._asked = getattr(self._pending, "tag", None)      # já perguntado na abertura
         self._manual = False
@@ -135,14 +150,14 @@ class UpdateManager(QObject):
     def _schedule(self):
         # Sem conseguir conferir (sem internet): tenta de novo logo. Com atualização pendente e internet, a
         # janela obrigatória não volta a cada poucos minutos: só na próxima conferência normal.
-        self._timer.start(RETRY_INTERVAL_MS if self._unverified else CHECK_INTERVAL_MS)
+        self._timer.start(next_check_ms(self._unverified, self._retry_at))
 
     def _refresh_banner(self):
         banner = self._window.update_banner
         if self._pending is not None:
             banner.show_pending(display(self._pending.version))
         elif self._unverified:
-            banner.show_unverified()
+            banner.show_unverified(self._message)
         else:
             banner.hide()
 
@@ -160,6 +175,7 @@ class UpdateManager(QObject):
 
     def _on_checked(self, result):
         manual, self._manual = self._manual, False
+        self._message, self._retry_at = result.message, result.retry_at
         if result.status == CheckResult.AVAILABLE:
             self._pending = result.release
             self._unverified = False
@@ -175,7 +191,7 @@ class UpdateManager(QObject):
                 self._asked = result.release.tag
                 self._open_dialog()
         elif manual and self._unverified:
-            self._window.statusBar().showMessage("Ainda sem conexão com o GitHub. Tente de novo em instantes.", 6000)
+            self._window.statusBar().showMessage(result.message or "Ainda não deu para verificar.", 6000)
 
     # ---------------------------------------------------------------- janela
 

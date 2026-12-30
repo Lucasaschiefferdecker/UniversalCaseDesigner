@@ -5,6 +5,9 @@ Consulta e download no GitHub (sem Qt).
   (nunca no programa empacotado) as variáveis UCD_UPDATE_API_URL / UCD_ALLOW_INSECURE_UPDATE_HOST servem para testes.
 - Usa a Release mais recente (`/releases/latest`: ignora rascunhos e pré-lançamentos).
 - 404 = repositório sem Release (ou ainda inexistente): vale como "sem atualização", não como erro.
+- A API sem login aceita 60 consultas por hora por IP. Recusada (403/429), a versão vem da PÁGINA de Releases
+  (que redireciona para a tag) e os arquivos são montados pelos nomes de tools/make_release.py. O programa
+  compilado só aceita assim se houver o "<arquivo>.sha256" na Release.
 """
 
 import hashlib
@@ -14,6 +17,7 @@ import os
 import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,12 +25,13 @@ from dataclasses import dataclass, field
 
 import app_version
 from updates.errors import OfflineError, UpdateError
-from updates.platform_info import arch_of_name, arch_tag
+from updates.platform_info import arch_of_name, arch_tag, os_tag
 from updates.versioning import display, is_newer, parse_version
 
 log = logging.getLogger("ucd.updates.github")
 
 API_BASE = "https://api.github.com"
+WEB_BASE = "https://github.com"
 ALLOWED_HOST_SUFFIXES = ("github.com", "githubusercontent.com")
 CHECK_TIMEOUT = 8.0
 DOWNLOAD_TIMEOUT = 30.0
@@ -62,6 +67,7 @@ class CheckResult:
     status: str                 # up_to_date | available | offline | error
     release: Release = None
     message: str = ""
+    retry_at: float = 0.0       # limite do GitHub: quando a API volta a responder (epoch)
 
     UP_TO_DATE = "up_to_date"
     AVAILABLE = "available"
@@ -271,13 +277,109 @@ def fetch_bytes(url, limit):
     return data
 
 
+# ----------------------------------------------------- limite de consultas
+
+_limited_until = {}              # {url da API: epoch}: enquanto valer, nem se consulta a API
+
+
+def _limit_reset(headers):
+    """Quando a API volta a responder, segundo os cabeçalhos da recusa (0 = não é limite de consultas)."""
+    try:
+        if headers.get("Retry-After"):
+            return time.time() + int(headers["Retry-After"])
+        if headers.get("X-RateLimit-Remaining") == "0":
+            return float(headers.get("X-RateLimit-Reset") or 0)
+    except (TypeError, ValueError):
+        pass
+    return 0.0
+
+
+def web_url():
+    override = None
+    if dev_overrides_allowed():
+        override = os.environ.get("UCD_UPDATE_WEB_URL") or os.environ.get("UCD_UPDATE_API_URL")
+    base = (override or WEB_BASE).rstrip("/")
+    return f"{base}/{app_version.GITHUB_OWNER}/{app_version.GITHUB_REPO}"
+
+
+def _latest_tag_from_web(timeout):
+    """/releases/latest redireciona para /releases/tag/<tag>. Não conta no limite da API."""
+    with _open(f"{web_url()}/releases/latest", timeout, "text/html") as resp:
+        final = urllib.parse.urlparse(resp.geturl()).path
+    match = re.search(r"/releases/tag/([^/]+)$", final)
+    return urllib.parse.unquote(match.group(1)) if match else ""
+
+
+def expected_asset_names(version, system=None, arch=None):
+    """Nomes que tools/make_release.py anexa à Release."""
+    system = system or os_tag()
+    arch = arch or arch_tag()
+    names = [f"UniversalCaseDesigner-Portatil-{system}-{arch}.zip",
+             f"UCD-Servidor-{system}-{arch}" + (".exe" if system == "windows" else "")]
+    if system == "windows":
+        names.append(f"UniversalCaseDesigner-Setup-{version}-{arch}.exe")
+    return names
+
+
+def _check_web(current, timeout):
+    """CheckResult pela página de Releases, ou None se também não der."""
+    try:
+        tag = _latest_tag_from_web(timeout)
+        if not tag or parse_version(tag) is None:
+            return None
+        if not is_newer(tag, current):
+            return CheckResult(CheckResult.UP_TO_DATE)
+        files = f"{web_url()}/releases/download/{urllib.parse.quote(tag)}"
+        assets = []
+        if _frozen():
+            assets = [{"name": n, "browser_download_url": f"{files}/{n}"} for n in expected_asset_names(display(tag))]
+            chosen = pick_asset(assets)
+            if chosen is None:
+                return None
+            name = chosen["name"] + ".sha256"
+            assets.append({"name": name, "browser_download_url": f"{files}/{name}"})
+        release = parse_release({
+            "tag_name": tag, "assets": assets, "html_url": f"{web_url()}/releases/tag/{tag}",
+            "zipball_url": f"{web_url()}/archive/refs/tags/{urllib.parse.quote(tag)}.zip",
+            "body": "Veja as novidades na página de Releases do projeto.",
+        })
+        if release is None:
+            return None
+        if _frozen():
+            _resolve_sidecar_hash(release)
+            if not release.sha256:
+                return None          # sem como conferir o arquivo: não instalar por este caminho
+        return CheckResult(CheckResult.AVAILABLE, release=release)
+    except (urllib.error.HTTPError, UpdateError, OSError, ValueError) as exc:
+        log.info("consulta pela página de Releases falhou: %s", exc)
+        return None
+
+
+def _refused(current, timeout, code, reset):
+    result = _check_web(current, timeout)
+    if result is not None:
+        return result
+    if reset:
+        when = time.strftime("%H:%M", time.localtime(reset))
+        message = f"O GitHub limitou as consultas deste endereço de internet. Nova tentativa às {when}."
+    elif code == 429:
+        message = "O GitHub pediu para consultar mais tarde."
+    else:
+        message = f"O GitHub recusou a consulta ({code})."
+    return CheckResult(CheckResult.ERROR, message=message, retry_at=reset)
+
+
 # --------------------------------------------------------------- verificação
 
 def check_latest(installed=None, timeout=CHECK_TIMEOUT):
     """Consulta o GitHub. Nunca levanta: devolve CheckResult."""
     current = installed or current_version()
+    url = api_url()
+    reset = _limited_until.get(url, 0.0)
+    if reset > time.time():
+        return _refused(current, timeout, 403, reset)
     try:
-        with _open(api_url(), timeout, "application/vnd.github+json") as resp:
+        with _open(url, timeout, "application/vnd.github+json") as resp:
             raw = resp.read(MAX_API_BYTES + 1)
         if len(raw) > MAX_API_BYTES:
             return CheckResult(CheckResult.ERROR, message="Resposta do GitHub grande demais.")
@@ -287,7 +389,10 @@ def check_latest(installed=None, timeout=CHECK_TIMEOUT):
             log.info("repositório sem Release publicada (ou inexistente): nada a atualizar")
             return CheckResult(CheckResult.UP_TO_DATE)
         if exc.code in (403, 429):
-            return CheckResult(CheckResult.ERROR, message="Limite de consultas do GitHub atingido; tentaremos depois.")
+            reset = _limit_reset(exc.headers)
+            if reset:
+                _limited_until[url] = reset
+            return _refused(current, timeout, exc.code, reset)
         return CheckResult(CheckResult.ERROR, message=f"O GitHub respondeu {exc.code}.")
     except OfflineError as exc:
         return CheckResult(CheckResult.OFFLINE, message=str(exc))

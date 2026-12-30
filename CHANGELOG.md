@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 1.2.1
+
+**Verificação de atualização**
+- Quando o GitHub recusa a consulta por excesso de pedidos, o programa descobre a versão pela página de Releases.
+- Com o limite estourado, espera o horário de renovação em vez de insistir a cada 3 minutos.
+- O aviso mostra o motivo real da falha, em vez de sempre perguntar se há internet.
+- Botão do aviso legível no tema escuro.
+- A Release passa a trazer um arquivo `.sha256` para cada download.
+
 ## 1.2.0
 
 **Conjuntos e formas rápidas padrão**
