@@ -11,7 +11,7 @@ O repositório abaixo é um LINK DE EXEMPLO. O workflow de Release do GitHub o t
 """
 
 # Uma versão só para tudo: programa, servidor (UCD-Servidor) e painel saem juntos, na mesma Release "v<versão>".
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 
 GITHUB_OWNER = "Lucasaschiefferdecker"
 GITHUB_REPO = "UniversalCaseDesigner"

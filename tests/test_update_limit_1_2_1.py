@@ -45,8 +45,10 @@ def fake(monkeypatch):
                 self.reply(302, [("Location", f"{REPO}/releases/tag/{state.tag}")])
             elif self.path == f"{REPO}/releases/tag/{state.tag}":
                 self.reply(200)
-            elif self.path.endswith(".sha256") and state.sidecars:
-                self.reply(200, body=(hashlib.sha256(b"x").hexdigest() + "  arquivo\n").encode())
+            elif self.path.endswith("/SHA256SUMS.txt") and state.sidecars:
+                lines = [f"{'0' * 64}  outro.zip"] + [
+                    f"{hashlib.sha256(b'x').hexdigest()}  {n}" for n in github.expected_asset_names("9.0.0")]
+                self.reply(200, body="\n".join(lines).encode())
             else:
                 self.reply(404)
 
@@ -116,8 +118,6 @@ def test_nomes_esperados_batem_com_o_gerador_de_release(tmp_path, monkeypatch):
         (tmp_path / f"UniversalCaseDesigner-Setup-{app_version.APP_VERSION}-{github.arch_tag()}.exe").write_bytes(b"x")
     built = make_release.build_all(str(tmp_path))
     assert {os.path.basename(p) for p in built} == set(github.expected_asset_names(app_version.APP_VERSION))
-    make_release.publish(built[0], None)
-    assert open(built[0] + ".sha256").read().split()[0] == hashlib.sha256(open(built[0], "rb").read()).hexdigest()
 
 
 def test_espera_ate_a_renovacao():

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.2.2
+
+- A página da Release fica organizada: um único `SHA256SUMS.txt` no lugar de um `.sha256` por download.
+
 ## 1.2.1
 
 **Verificação de atualização**

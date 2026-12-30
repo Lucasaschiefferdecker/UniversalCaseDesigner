@@ -7,7 +7,7 @@ Consulta e download no GitHub (sem Qt).
 - 404 = repositório sem Release (ou ainda inexistente): vale como "sem atualização", não como erro.
 - A API sem login aceita 60 consultas por hora por IP. Recusada (403/429), a versão vem da PÁGINA de Releases
   (que redireciona para a tag) e os arquivos são montados pelos nomes de tools/make_release.py. O programa
-  compilado só aceita assim se houver o "<arquivo>.sha256" na Release.
+  compilado só aceita assim se o arquivo constar no SHA256SUMS.txt da Release.
 """
 
 import hashlib
@@ -32,6 +32,7 @@ log = logging.getLogger("ucd.updates.github")
 
 API_BASE = "https://api.github.com"
 WEB_BASE = "https://github.com"
+SUMS_NAME = "SHA256SUMS.txt"      # um arquivo só na Release, gerado pelo workflow
 ALLOWED_HOST_SUFFIXES = ("github.com", "githubusercontent.com")
 CHECK_TIMEOUT = 8.0
 DOWNLOAD_TIMEOUT = 30.0
@@ -237,7 +238,7 @@ def parse_release(doc, frozen=None, windows=None):
             on = str(other.get("name", ""))
             if on == name + ".sig":
                 sig_url = other.get("browser_download_url", "")
-            if not sha and on in (name + ".sha256", name + ".sha256sum"):
+            if not sha and on in (name + ".sha256", name + ".sha256sum", SUMS_NAME):
                 sha = ("sidecar", other.get("browser_download_url", ""))
     elif _frozen() if frozen is None else frozen:
         log.warning("a Release %s não tem arquivo compatível com este executável; nada a instalar", tag)
@@ -252,14 +253,18 @@ def parse_release(doc, frozen=None, windows=None):
 
 
 def _resolve_sidecar_hash(release):
-    """O hash pode vir num arquivo ao lado do .zip ("<hash>  nome" ou só "<hash>")."""
+    """O hash vem do SHA256SUMS.txt (uma linha "<hash>  nome" por arquivo) ou de um arquivo ao lado do .zip."""
     if isinstance(release.sha256, tuple):
         url = release.sha256[1]
         release.sha256 = ""
         try:
-            text = fetch_bytes(url, 4096).decode("utf-8", "replace").split()
-            if text and len(text[0]) == 64 and all(c in "0123456789abcdefABCDEF" for c in text[0]):
-                release.sha256 = text[0].lower()
+            for line in fetch_bytes(url, 65536).decode("utf-8", "replace").splitlines():
+                parts = line.split(maxsplit=1)
+                if not parts or (len(parts) > 1 and parts[1].strip().lstrip("*") != release.asset_name):
+                    continue
+                if len(parts[0]) == 64 and all(c in "0123456789abcdefABCDEF" for c in parts[0]):
+                    release.sha256 = parts[0].lower()
+                    break
         except (UpdateError, urllib.error.HTTPError) as exc:
             log.warning("não foi possível ler o arquivo de hash da Release: %s", exc)
 
@@ -336,8 +341,7 @@ def _check_web(current, timeout):
             chosen = pick_asset(assets)
             if chosen is None:
                 return None
-            name = chosen["name"] + ".sha256"
-            assets.append({"name": name, "browser_download_url": f"{files}/{name}"})
+            assets.append({"name": SUMS_NAME, "browser_download_url": f"{files}/{SUMS_NAME}"})
         release = parse_release({
             "tag_name": tag, "assets": assets, "html_url": f"{web_url()}/releases/tag/{tag}",
             "zipball_url": f"{web_url()}/archive/refs/tags/{urllib.parse.quote(tag)}.zip",

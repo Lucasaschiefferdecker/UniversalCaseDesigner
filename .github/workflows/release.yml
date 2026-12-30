@@ -37,7 +37,6 @@ jobs:
             dist/*.zip
             dist/*-Setup-*.exe
             dist/UCD-Servidor-windows-${{ matrix.arch }}.exe
-            dist/*.sha256
 
   publicar:
     needs: compilar
@@ -51,6 +50,8 @@ jobs:
           path: dist
           merge-multiple: true
       - run: python3 tools/release_notes.py > notas.md
+      # Um só arquivo de conferência, para todos os downloads (ver updates/github.py).
+      - run: cd dist && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
       - env:
           GH_TOKEN: ${{ github.token }}
         run: >

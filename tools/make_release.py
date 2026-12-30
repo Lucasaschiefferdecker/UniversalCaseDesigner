@@ -104,9 +104,6 @@ def publish(path, sign_key):
         data = f.read()
     digest = hashlib.sha256(data).hexdigest()
     print(path, digest)
-    # Usado quando o programa não consegue a API do GitHub (limite de consultas): ver updates/github.py.
-    with open(path + ".sha256", "w", encoding="ascii", newline="\n") as f:
-        f.write(f"{digest}  {os.path.basename(path)}\n")
     if sign_key:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         with open(sign_key, encoding="utf-8") as f:
